@@ -1,5 +1,7 @@
 # AI Voice Recruiter
 
+**Live demo:** https://ai-voice-recruiter-dk56.vercel.app/
+
 AI-driven interviews without the hassle. Recruiters create an interview from a job description (or from a candidate's resume), share a link, and the candidate takes a **live voice interview** with an AI recruiter. The AI then scores the candidate and shortlists the good ones.
 
 ![Dashboard](screenshots/dashboard.png)
@@ -46,7 +48,7 @@ AI-driven interviews without the hassle. Recruiters create an interview from a j
 ### 1. Install
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/amanbsrepo/Ai-Voice-Recruiter
 cd Ai-Voice-Recruiter
 npm install
 ```
@@ -120,6 +122,9 @@ lib/                 AI helper, resume text extraction, utilities
 services/            constants, prompts, Supabase client
 supabase/schema.sql  database schema
 ```
+## Deployment
+
+Deployed on Vercel. Set the same environment variables in Vercel (Project -> Settings -> Environment Variables), set `NEXT_PUBLIC_HOST_URL` to the live URL, and add the live URL in Supabase -> Authentication -> URL Configuration.
 
 ## Notes
 
