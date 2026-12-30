@@ -1,0 +1,50 @@
+name: Verify
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run eval:phase9 -- --format markdown
+      - name: Build the public demo
+        run: npm run build
+        env:
+          NEXT_PUBLIC_DEMO_MODE: "true"
+      - name: Check the demo pages and API
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sf http://127.0.0.1:3000/auth > /dev/null
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/http-smoke.mjs http://127.0.0.1:3000
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install PostgreSQL
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq postgresql libpq-dev
+      - name: Check row-level security, checkpoints, and reviews
+        run: bash tests/postgres/run.sh
