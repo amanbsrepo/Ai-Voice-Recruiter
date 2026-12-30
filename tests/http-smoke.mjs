@@ -9,8 +9,9 @@ assert.equal(base.username, '');
 assert.equal(base.password, '');
 const liveGuards = process.argv.includes('--production-guards');
 
+let visitor = {};
 async function request(path, status, options) {
-  const response = await fetch(new URL(path, base), { ...options, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+  const response = await fetch(new URL(path, base), { ...options, headers: { ...options?.headers, ...visitor }, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
   assert.equal(response.status, status, path);
   return response;
 }
@@ -20,6 +21,11 @@ function post(payload) {
 }
 
 for (const path of ['/auth', `/interview/${demoInterviewId}`]) await request(path, 200);
+async function opensSignIn() {
+  const home = await request('/', 307);
+  assert.equal(new URL(home.headers.get('location'), base).pathname, '/auth');
+}
+await opensSignIn();
 const dashboard = await request('/dashboard', liveGuards ? 307 : 200);
 if (liveGuards) assert.equal(new URL(dashboard.headers.get('location'), base).pathname, '/auth');
 await request('/api/create-second-round-interview', 403, post({ recruiterEmail: 'other@example.test' }));
@@ -31,8 +37,8 @@ await request(`/api/recruiter/interviews/${demoInterviewId}/reviews/${demoInterv
 
 if (liveGuards) {
   const html = await (await request('/auth', 200)).text();
-  assert.ok(/Sign in with Google/.test(html), 'Production renders the Google sign-in screen.');
-  assert.doesNotMatch(html, /Sign in as demo recruiter/);
+  assert.ok(html.includes('Login with Google'), 'The page offers Google sign-in.');
+  assert.ok(html.includes('Sign in as demo recruiter'), 'The page offers the demo.');
   for (const path of ['/api/ai-model', '/api/resume-extract', '/api/resume-match', '/api/recruiter/session']) {
     await request(path, 401, post({}));
   }
@@ -41,8 +47,26 @@ if (liveGuards) {
   await request(`/api/interview/${demoInterviewId}`, 404);
   await request('/api/ai-feedback', 403, post({ turns: demoConversation }));
   await request('/api/send-email', 403, post({ to: 'sample@example.test', subject: 'Synthetic', body: 'Synthetic' }));
+
+  // Choosing the demo must not open anything that belongs to a signed-in recruiter.
+  const demo = { Cookie: 'demo_session=1' };
+  visitor = demo;
+  await opensSignIn();
+  await request('/dashboard', 200);
+  await request('/api/recruiter/session', 401, post({}));
+  for (const path of ['/api/recruiter/interviews', `/api/recruiter/interviews/${demoInterviewId}`,
+    `/api/recruiter/interviews/${demoInterviewId}/invitations`]) await request(path, 401);
+  await request('/api/recruiter/interviews', 401, post({}));
+  await request(`/api/recruiter/interviews/${demoInterviewId}`, 401, { method: 'DELETE' });
+  await request(`/api/interview/${demoInterviewId.replace(/2$/, '3')}`, 404);
+  visitor = { ...demo, Authorization: 'Bearer invalid' };
+  for (const path of ['/api/ai-model', '/api/resume-extract', '/api/resume-match']) await request(path, 401, post({}));
+  await request('/api/ai-feedback', 403, post({ turns: demoConversation }));
+  visitor = demo;
   console.log('Production guard checks passed with no provider calls.');
-} else {
+}
+
+{
   const questions = await request('/api/ai-model', 200, post({
     jobPosition: 'Demo Engineer',
     jobDescription: 'This synthetic role prepares automated tests.',

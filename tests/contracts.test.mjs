@@ -134,7 +134,7 @@ test('anonymous provider actions fail before Supabase and only synthetic mail is
   });
 });
 
-test('the public demo stays off when a real database is configured', () => {
+test('the whole site is a demo only when no database is configured', () => {
   assert.equal(publicDemoEnabled('true', undefined), true);
   assert.equal(publicDemoEnabled('true', 'https://example.supabase.co'), false);
   assert.equal(publicDemoEnabled(undefined, undefined), false);

@@ -1,10 +1,10 @@
 "use client";
-import { supabase } from "@/services/supabaseClient";
+import { googleAvailable, signInDemo, signInGoogle } from "@/services/supabaseClient";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fullSignInUrl, offlineMode } from "@/lib/offline";
+import { demoActive, demoEnabled, offlineMode, setDemoSession } from "@/lib/offline";
 import { useUser } from "@/app/provider";
 
 const setupGuide = "https://github.com/amanbsrepo/Ai-Voice-Recruiter#run-the-full-version";
@@ -15,24 +15,23 @@ function Login() {
   const [error, setError] = useState("");
   const [setupNote, setSetupNote] = useState(false);
   const { user, loading, error: sessionError } = useUser();
+  const showDemo = demoEnabled || offlineMode;
+  const googleReady = googleAvailable && !offlineMode;
 
   useEffect(() => {
-    if (!offlineMode && user) router.replace("/dashboard");
+    if (!demoActive && user) router.replace("/dashboard");
   }, [user, router]);
 
-  const signIn = async () => {
+  const start = async (demo) => {
     setPending(true);
     setError("");
     try {
-      const result = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth` },
-      });
+      setDemoSession(demo);
+      const result = await (demo ? signInDemo() : signInGoogle());
       if (result.error) throw result.error;
-      if (offlineMode) router.replace("/dashboard");
+      if (demo) window.location.assign("/dashboard");
     } catch {
       setError("Could not start sign-in. Please try again.");
-    } finally {
       setPending(false);
     }
   };
@@ -61,13 +60,21 @@ function Login() {
             AI Recruiter
           </h2>
           <p className="text-gray-500 text-center">
-            {offlineMode ? "Try the demo, or sign in to the full version" : "Sign in with Google"}
+            {showDemo ? "Try the demo, or sign in to use the AI version" : "Sign in with Google"}
           </p>
-          <Button className="mt-7 w-full" onClick={signIn} disabled={pending || loading || !supabase}>
-            {(pending || loading) ? "Connecting…" : offlineMode ? "Sign in as demo recruiter" : "Login with Google"}
+          {showDemo && <>
+            <Button className="mt-7 w-full" onClick={() => start(true)} disabled={pending}>
+              Sign in as demo recruiter
+            </Button>
+            <p className="mt-2 text-center text-sm text-gray-600">No account needed. Uses sample questions.</p>
+          </>}
+          <Button className={showDemo ? "mt-5 w-full" : "mt-7 w-full"} variant={showDemo ? "outline" : "default"}
+            onClick={() => googleReady ? start(false) : setSetupNote(true)}
+            disabled={pending || loading || (!googleReady && !showDemo)}>
+            {pending ? "Connecting…" : "Login with Google"}
           </Button>
-          {offlineMode && (
-            <Button className="mt-3 w-full" variant="outline" onClick={() => fullSignInUrl ? window.location.assign(fullSignInUrl) : setSetupNote(true)}>Login with Google</Button>
+          {showDemo && googleReady && (
+            <p className="mt-2 text-center text-sm text-gray-600">AI writes the questions. Approved accounts only.</p>
           )}
           {setupNote && (
             <p role="status" className="mt-3 max-w-[350px] text-center text-sm">
@@ -75,7 +82,9 @@ function Login() {
               <a className="underline" href={setupGuide} target="_blank" rel="noreferrer">See how to set it up</a>
             </p>
           )}
-          {(error || sessionError || !supabase) && <p role="alert">{error || sessionError || "Supabase is not configured."}</p>}
+          {(error || sessionError || (!googleReady && !showDemo)) && (
+            <p role="alert" className="mt-3 max-w-[350px] text-center text-sm text-red-700">{error || sessionError || "Supabase is not configured."}</p>
+          )}
         </div>
       </div>
     </div>

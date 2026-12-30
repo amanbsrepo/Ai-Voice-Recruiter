@@ -9,9 +9,11 @@ import { useParams, useRouter } from 'next/navigation';
 import { InterviewDataContext } from '@/context/InterviewDataContext';
 import { supabase } from '@/services/supabaseClient';
 import { candidateInterview } from '@/lib/interviews';
-import { offlineMode } from '@/lib/offline';
+import { useDemo } from '@/app/provider';
+import { offlineMode, setDemoSession } from '@/lib/offline';
 
 export default function JoinInterview({ durable = false, live = false }) {
+  const demo = useDemo();
   const { interview_id } = useParams();
   const router = useRouter();
   const { setInterviewInfo } = useContext(InterviewDataContext);
@@ -32,6 +34,12 @@ export default function JoinInterview({ durable = false, live = false }) {
       if (offlineMode) return false;
       const fragment = new URLSearchParams(window.location.hash.slice(1));
       if (!fragment.has('invite')) return false;
+      // A real invitation always leaves the demo.
+      if (demo) {
+        setDemoSession(false);
+        window.location.reload();
+        return true;
+      }
 
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       redemption.current?.abort();
@@ -56,7 +64,7 @@ export default function JoinInterview({ durable = false, live = false }) {
       setInterview(null);
       try {
         let details;
-        if (offlineMode) {
+        if (demo) {
           const { data } = await supabase.from('interviews').select('*').eq('interview_id', interview_id).maybeSingle();
           if (!data) throw new Error('Interview not found in this browser.');
           details = candidateInterview(data);
@@ -81,7 +89,7 @@ export default function JoinInterview({ durable = false, live = false }) {
       redemption.current?.abort();
       window.removeEventListener('hashchange', onHashChange);
     };
-  }, [interview_id, endpoint]);
+  }, [interview_id, endpoint, demo]);
 
   async function redeem() {
     if (!token || loading) return;
@@ -172,7 +180,7 @@ export default function JoinInterview({ durable = false, live = false }) {
                   <h3 className='font-bold'>Before you begin</h3>
                   <p className='text-sm'>{live ? 'Use fictional answers. Vapi transcribes the live call, and the application stores the verified transcript and drafts observations for recruiter review.' :
                     durable ? 'This pilot generates synthetic voice turns. It stores those turns and draft observations for the recruiter. Use this pilot only with synthetic interviews.' :
-                    offlineMode ? 'Answer each question by typing or speaking. The report quotes your own answers and is saved only in this browser.' :
+                    demo ? 'Answer each question by typing or speaking. The report quotes your own answers and is saved only in this browser.' :
                     'The AI voice provider processes your audio and transcribes the interview. Allow microphone access when prompted and use a quiet place.'}</p>
                 </div>
               </div>
@@ -180,7 +188,7 @@ export default function JoinInterview({ durable = false, live = false }) {
                 <input type='checkbox' checked={consent} onChange={(event) => setConsent(event.target.checked)} />
                 {live ? 'I agree to the live voice test, transcription, and recruiter review of draft observations.' :
                   durable ? 'I agree to store the synthetic transcript and draft observations.' :
-                  `I agree to start the ${offlineMode ? 'demo interview' : 'voice interview and transcription'}.`}
+                  `I agree to start the ${demo ? 'demo interview' : 'voice interview and transcription'}.`}
               </label>
               {joinError && <p role='alert' className='text-red-700'>{joinError}</p>}
               <Button className='mt-5 w-full font-bold' disabled={(!durable && !name.trim()) || !consent} onClick={join}><Video /> Join Interview</Button>

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { answerLimit, answerProblem, appendSpeech, interviewTurns } from '../lib/demoInterview.js';
 import { approvedRecruiter } from '../lib/api.js';
-import { fullVersionSignIn } from '../lib/offline.js';
+import { demoRequest } from '../lib/offline.js';
 import { observeInterview } from '../lib/agents/observations.js';
 
 const questions = [{ question: 'How do you split documents?' }, { question: 'How do you test answers?' }, { question: 'Anything else?' }];
@@ -35,10 +35,17 @@ test('spoken phrases become sentences within the answer limit', () => {
   assert.ok(20 * (answerLimit(20) + 350) <= 16_000);
 });
 
-test('the demo links only to a secure full version, and sign-in can be limited to approved emails', () => {
-  assert.equal(fullVersionSignIn('https://full.example.test/anything?x=1'), 'https://full.example.test/auth');
-  for (const bad of [undefined, '', 'full.example.test', 'http://full.example.test', 'javascript:alert(1)',
-    'https://user:pass@full.example.test']) assert.equal(fullVersionSignIn(bad), null);
+test('a demo cookie works only where the demo is on, and never beside a sign-in token', () => {
+  const visit = (headers) => new Request('http://localhost/', { headers });
+  assert.equal(demoRequest(visit({ cookie: 'theme=dark; demo_session=1' }), true), true);
+  assert.equal(demoRequest(visit({ cookie: 'demo_session=1' }), false), false);
+  assert.equal(demoRequest(visit({ cookie: 'demo_session=1', authorization: 'Bearer token' }), true), false);
+  for (const cookie of ['', 'demo_session=0', 'demo_session=10', 'x_demo_session=1']) {
+    assert.equal(demoRequest(visit({ cookie }), true), false);
+  }
+});
+
+test('sign-in can be limited to approved emails', () => {
   assert.equal(approvedRecruiter('Any@example.test', ''), true);
   assert.equal(approvedRecruiter('Owner@example.test', ' owner@example.test, second@example.test '), true);
   assert.equal(approvedRecruiter('other@example.test', 'owner@example.test'), false);

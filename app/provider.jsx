@@ -2,10 +2,12 @@
 
 import { UserDetailContext } from '@/context/UserDetailContext';
 import { supabase } from '@/services/supabaseClient';
-import { offlineMode } from '@/lib/offline';
-import { useContext, useEffect, useState } from 'react';
+import { demoActive } from '@/lib/offline';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-export default function AppProvider({ children }) {
+const DemoContext = createContext(false);
+
+export default function AppProvider({ demo, children }) {
   const [state, setState] = useState({ user: null, loading: Boolean(supabase), error: '' });
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export default function AppProvider({ children }) {
       const controller = new AbortController();
       request = controller;
       try {
-        if (!offlineMode) {
+        if (!demoActive) {
           const { data, error } = await supabase.auth.getSession();
           if (controller.signal.aborted) return;
           if (error) throw error;
@@ -98,9 +100,17 @@ export default function AppProvider({ children }) {
     };
   }, []);
 
-  return <UserDetailContext.Provider value={state}>{children}</UserDetailContext.Provider>;
+  return (
+    <DemoContext.Provider value={demo}>
+      <UserDetailContext.Provider value={state}>{children}</UserDetailContext.Provider>
+    </DemoContext.Provider>
+  );
 }
 
 export function useUser() {
   return useContext(UserDetailContext);
+}
+
+export function useDemo() {
+  return useContext(DemoContext);
 }

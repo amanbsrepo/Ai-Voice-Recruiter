@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { apiError, apiJSON, createPublicDatabase, readJSON } from '@/lib/api';
 import { candidateInterview } from '@/lib/interviews';
 import { interviewIdSchema } from '@/lib/recruiterRecords';
-import { demoInterview, demoInterviewId, offlineMode } from '@/lib/offline';
+import { demoInterview, demoInterviewId, demoRequest, offlineMode } from '@/lib/offline';
 
 const capability = z.string().regex(/^[a-f0-9]{64}$/);
 const credentialCookie = 'candidate_invitation_session';
@@ -18,7 +18,7 @@ function denied(status) {
 export async function GET(request, { params }) {
   const { interview_id } = await params;
   if (!interviewIdSchema.safeParse(interview_id).success) return denied();
-  if (offlineMode) return interview_id === demoInterviewId ? apiJSON(candidateInterview(demoInterview())) : denied();
+  if (demoRequest(request)) return interview_id === demoInterviewId ? apiJSON(candidateInterview(demoInterview())) : denied();
 
   const session = request.cookies.get(credentialCookie)?.value;
   if (!capability.safeParse(session).success) return denied();

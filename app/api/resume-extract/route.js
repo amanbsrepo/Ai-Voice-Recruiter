@@ -1,11 +1,11 @@
-import { apiError, apiJSON, readBody, RequestError, requireRecruiterSession } from '@/lib/api';
+import { apiError, apiJSON, readBody, RequestError, demoOrRecruiter } from '@/lib/api';
 import { extractResumeText, MAX_RESUME_BYTES } from '@/lib/extractResumeText';
 
 export const runtime = 'nodejs';
 
 export async function POST(request) {
   try {
-    await requireRecruiterSession(request);
+    await demoOrRecruiter(request);
     const contentType = request.headers.get('content-type');
     if (!contentType?.startsWith('multipart/form-data;')) throw new RequestError(400, 'Choose a resume file.');
 

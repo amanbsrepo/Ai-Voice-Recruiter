@@ -6,11 +6,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React, { useState } from 'react'
 import { toast } from 'sonner'
+import { useDemo } from '@/app/provider';
 import { copyToClipboard, getInterviewUrl } from '@/lib/utils'
-import { offlineMode } from '@/lib/offline';
 import InterviewInvitations from '../../_components/InterviewInvitations';
 
 function InterviewLink({ interview_id, formData, questionCount, newInterviewHref = '/dashboard/create-interview', newInterviewLabel = 'Create New Interview' }) {
+  const demo = useDemo();
   const [copied, setCopied] = useState(false);
 
   const url = getInterviewUrl(interview_id);
@@ -37,7 +38,7 @@ function InterviewLink({ interview_id, formData, questionCount, newInterviewHref
 
       <h2 className='font-bold text-lg mt-4'>Your AI Interview is Ready!</h2>
       <p className='mt-3'>
-        {offlineMode ? "Open the link to take the interview as a candidate." : "Create and share an invitation for each candidate."}
+        {demo ? "Open the link to take the interview as a candidate." : "Create and share an invitation for each candidate."}
       </p>
 
       <div className='w-full p-7 mt-6 rounded-lg bg-white'>
@@ -45,7 +46,7 @@ function InterviewLink({ interview_id, formData, questionCount, newInterviewHref
           <h2 className='font-bold'>Interview Link</h2>
         </div>
 
-        {offlineMode ? <>
+        {demo ? <>
         <div className='mt-3 flex flex-col sm:flex-row gap-3 sm:items-center'>
           <Input
             value={url}

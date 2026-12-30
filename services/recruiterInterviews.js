@@ -1,4 +1,4 @@
-import { offlineMode } from '@/lib/offline';
+import { demoActive } from '@/lib/offline';
 import { interviewListFields, reportFields } from '@/lib/recruiterRecords';
 import { recruiterHeaders, supabase } from './supabaseClient';
 
@@ -17,7 +17,7 @@ export async function recruiterRequest(path, { method = 'GET', body, signal } = 
 const api = '/api/recruiter/interviews';
 
 export async function listInterviews(email, limit) {
-  if (offlineMode) {
+  if (demoActive) {
     let query = supabase.from('interviews').select(interviewListFields)
       .eq('userEmail', email).order('created_at', { ascending: false });
     if (limit) query = query.limit(limit);
@@ -30,7 +30,7 @@ export async function listInterviews(email, limit) {
 }
 
 export async function interviewDetails(interviewId, email) {
-  if (offlineMode) {
+  if (demoActive) {
     const { data, error } = await supabase.from('interviews').select(reportFields)
       .eq('interview_id', interviewId).eq('userEmail', email).maybeSingle();
     if (error) throw error;
@@ -41,7 +41,7 @@ export async function interviewDetails(interviewId, email) {
 }
 
 export async function publishInterview(payload) {
-  if (!offlineMode) {
+  if (!demoActive) {
     const result = await recruiterRequest(api, { method: 'POST', body: payload });
     return result?.interview_id === payload.interviewId;
   }
@@ -58,7 +58,7 @@ export async function publishInterview(payload) {
 }
 
 export async function deleteOwnedInterview(interviewId) {
-  if (!offlineMode) {
+  if (!demoActive) {
     const result = await recruiterRequest(`${api}/${interviewId}`, { method: 'DELETE' });
     return result?.interview?.interview_id === interviewId;
   }

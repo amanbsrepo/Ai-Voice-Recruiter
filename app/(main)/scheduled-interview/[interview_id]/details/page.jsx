@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { interviewDetails, recruiterRequest } from '@/services/recruiterInterviews';
-import { useUser } from '@/app/provider';
+import { useDemo, useUser } from '@/app/provider';
 import InterviewDetailContainer from '../_components/InterviewDetailContainer';
 import CandidateList from '../_components/CandidatList';
 import InterviewInvitations from '../../../dashboard/_components/InterviewInvitations';
 import ObservationReview from '../_components/ObservationReview';
-import { offlineMode } from '@/lib/offline';
 
 export default function InterviewDetail() {
+  const demo = useDemo();
   const { interview_id } = useParams();
   const { user } = useUser();
   const email = user?.email;
@@ -63,11 +63,11 @@ export default function InterviewDetail() {
     <div className='mt-5 space-y-6'>
       <h2 className='text-2xl font-bold'>Interview Details</h2>
       <InterviewDetailContainer interviewDetail={state.data} />
-      {!offlineMode && <section className='space-y-3 rounded-xl border bg-white p-5'>
+      {!demo && <section className='space-y-3 rounded-xl border bg-white p-5'>
         <h2 className='font-bold'>Candidate invitations</h2>
         <InterviewInvitations interviewId={interview_id} manage />
       </section>}
-      {!offlineMode && !state.data.isSecondRound && <section className='space-y-3 rounded-xl border bg-white p-5'>
+      {!demo && !state.data.isSecondRound && <section className='space-y-3 rounded-xl border bg-white p-5'>
         <h2 className='font-bold'>Second round</h2>
         <p className='text-sm'>Copy the approved question plan. Create a new single-use invitation from the second-round page.</p>
         <Button variant='outline' disabled={creatingRound} onClick={createRound}>
@@ -75,7 +75,7 @@ export default function InterviewDetail() {
         </Button>
         {roundError && <p role='alert' className='text-sm text-red-700'>{roundError}</p>}
       </section>}
-      {!offlineMode && <ObservationReview key={interview_id} interviewId={interview_id}
+      {!demo && <ObservationReview key={interview_id} interviewId={interview_id}
         onPublished={() => setReportVersion((version) => version + 1)} />}
       <CandidateList candidateList={state.data.interview_results ?? []} />
     </div>

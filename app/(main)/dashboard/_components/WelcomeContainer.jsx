@@ -5,7 +5,7 @@ import Image from "next/image";
 import { supabase } from "@/services/supabaseClient";
 import { toast } from "sonner";
 import React from "react";
-import { offlineMode } from "@/lib/offline";
+import { demoActive, setDemoSession } from "@/lib/offline";
 
 function WelcomeContainer() {
   const { user } = useUser();
@@ -25,12 +25,16 @@ function WelcomeContainer() {
         )}
         <Button variant="outline" onClick={async () => {
           try {
-            if (!offlineMode) {
+            if (!demoActive) {
               const response = await fetch('/api/recruiter/session', { method: 'DELETE' });
               if (!response.ok) throw new Error();
             }
             const { error } = await supabase.auth.signOut();
             if (error) throw error;
+            if (demoActive) {
+              setDemoSession(false);
+              window.location.assign('/auth');
+            }
           } catch {
             toast.error("Could not sign out. Please try again.");
           }

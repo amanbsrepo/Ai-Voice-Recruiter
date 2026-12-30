@@ -4,8 +4,8 @@ import moment from "moment";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { offlineMode } from "@/lib/offline";
 import { deleteOwnedInterview } from "@/services/recruiterInterviews";
+import { useDemo } from '@/app/provider';
 import { copyToClipboard, getInterviewUrl as buildInterviewUrl } from "@/lib/utils";
 import {
   AlertDialog,
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 function InterviewCard({ interview, viewDetail = false, onDelete }) {
+  const demo = useDemo();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -92,7 +93,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
         </div>
 
         {/* Action Buttons */}
-        {!viewDetail && offlineMode ? (
+        {!viewDetail && demo ? (
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
             <Button
               variant="outline"

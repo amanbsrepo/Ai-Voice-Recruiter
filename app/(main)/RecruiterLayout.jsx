@@ -1,19 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useUser } from '@/app/provider';
-import { supabase } from '@/services/supabaseClient';
+import { useDemo, useUser } from '@/app/provider';
+import { googleAvailable } from '@/services/supabaseClient';
 import DashboardProvider from './provider';
 
 export default function DashboardLayout({ children }) {
   const { user, loading, error } = useUser();
+  const demo = useDemo();
 
   if (loading) return <p className='p-10' role='status'>Checking your sign-in…</p>;
   if (!user) {
     return (
       <div className='p-10'>
-        <p>{error || (supabase ? 'Sign in to access the recruiter dashboard.' : 'Configure Supabase or use offline development mode.')}</p>
-        {supabase && <Link className='underline' href='/auth'>Sign in</Link>}
+        <p>{error || (googleAvailable || demo ? 'Sign in to access the recruiter dashboard.' : 'Configure Supabase or use offline development mode.')}</p>
+        {(googleAvailable || demo) && <Link className='underline' href='/auth'>Sign in</Link>}
       </div>
     );
   }

@@ -1,13 +1,13 @@
-import { apiError, apiJSON, RequestError, readJSON, requireRecruiterSession } from '@/lib/api';
+import { apiError, apiJSON, demoOrRecruiter, RequestError, readJSON } from '@/lib/api';
 import { AIError, createOpenRouterToolTransport } from '@/lib/ai';
 import { prepareInterview } from '@/lib/agents/preparation.js';
 import { plannerModeFromEnvironment } from '@/lib/agents/toolPlanner';
 import { questionRequestSchema } from '@/lib/contracts';
 import { settingsIssue } from '@/lib/interviewSettings';
 import { localPreparationEnabled } from '@/lib/localPreparation';
-import { offlineMode } from '@/lib/offline';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60;
 
 const generationErrors = {
   provider_failure: [502, 'The AI provider could not generate questions. Please try again.'],
@@ -19,14 +19,14 @@ const generationErrors = {
 
 export async function POST(request) {
   try {
-    const session = await requireRecruiterSession(request);
-    const scope = offlineMode ? { kind: 'offline' } : { kind: 'recruiter', recruiterId: session.user.id };
+    const { demo, user } = await demoOrRecruiter(request);
+    const scope = demo ? { kind: 'offline' } : { kind: 'recruiter', recruiterId: user.id };
     const input = await readJSON(request, questionRequestSchema, 96_000);
     const issue = settingsIssue(input.duration, input.settings);
     if (issue) throw new RequestError(400, issue);
     const localFixture = localPreparationEnabled();
-    const plannerMode = plannerModeFromEnvironment(offlineMode || localFixture);
-    const toolTransport = plannerMode === 'tools' && !offlineMode && !localFixture ? createOpenRouterToolTransport() : undefined;
+    const plannerMode = plannerModeFromEnvironment(demo || localFixture);
+    const toolTransport = plannerMode === 'tools' && !demo && !localFixture ? createOpenRouterToolTransport() : undefined;
     const result = await prepareInterview(input, { scope, localFixture, signal: request.signal, plannerMode, toolTransport });
     if (result.status === 'completed') return apiJSON(result.value);
 
