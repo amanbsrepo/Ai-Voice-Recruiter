@@ -1,87 +1,101 @@
-"use client";
-import { UserDetailContext } from "@/context/UserDetailContext";
-import { supabase } from "@/services/supabaseClient";
-import React, { useEffect, useState, useContext } from "react";
+'use client';
 
-function AppProvider({ children }) {
-  const [user, setUser] = useState(null);
+import { UserDetailContext } from '@/context/UserDetailContext';
+import { supabase } from '@/services/supabaseClient';
+import { offlineMode } from '@/lib/offline';
+import { useContext, useEffect, useState } from 'react';
+
+export default function AppProvider({ children }) {
+  const [state, setState] = useState({ user: null, loading: Boolean(supabase), error: '' });
 
   useEffect(() => {
-    const initializeUser = async () => {
-      const { data } = await supabase.auth.getUser();
-      const authUser = data?.user;
-      if (!authUser?.email) {
-        setUser(null);
-        return;
-      }
+    if (!supabase) return;
+    let version = 0;
+    let scheduled;
+    let request;
+    let loadedToken;
 
-      // Resolve profile fields from Google metadata.
-      //these further line is add by cursor
-      const metadata = authUser.user_metadata || {};
-      const resolvedName = metadata.name || metadata.full_name || metadata.user_name || metadata.given_name || null;
-      const resolvedPicture = metadata.picture || metadata.avatar_url || null;
-
-      // Seed UI immediately so name shows without waiting for DB
-      setUser((prev) => prev ?? { name: resolvedName, email: authUser.email, picture: resolvedPicture });
-
-      // Check if user exists in "Users" table
-      const { data: existingUsers, error: selectError } = await supabase
-        .from("Users")
-        .select("*")
-        .eq("email", authUser.email);
-
-      if (selectError) {
-        console.error(selectError);
-        return;
-      }
-
-      if (!existingUsers || existingUsers.length === 0) {
-        // upsert: the login redirect triggers this function twice at the same time,
-        // a plain insert made the second call fail with a duplicate-email error
-        const { data: inserted, error: insertError } = await supabase
-          .from("Users")
-          .upsert(
-            [{ name: resolvedName, email: authUser.email, picture: resolvedPicture }],
-            { onConflict: "email" }
-          )
-          .select()
-          .single();
-
-        if (insertError) {
-          console.error("Could not save user:", insertError.message, insertError.code, insertError.details);
+    async function loadUser() {
+      const current = ++version;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      try {
+        if (!offlineMode) {
+          const { data, error } = await supabase.auth.getSession();
+          if (controller.signal.aborted) return;
+          if (error) throw error;
+          const token = data?.session?.access_token;
+          if (!token) {
+            if (current === version) setState({ user: null, loading: false, error: '' });
+            return;
+          }
+          if (token === loadedToken) return;
+          const response = await fetch('/api/recruiter/session', {
+            method: 'POST', headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
+          });
+          if (!response.ok) throw new Error();
+          const result = await response.json();
+          if (current === version) {
+            loadedToken = token;
+            setState({
+              user: result.user, loading: false,
+              error: result.profileSaved ? '' : 'Could not save your profile.',
+            });
+          }
           return;
         }
 
-        setUser(inserted);
-        return;
+        const { data, error } = await supabase.auth.getUser();
+        if (error && error.name !== 'AuthSessionMissingError') throw error;
+        const authUser = data?.user;
+        if (!authUser?.id || !authUser.email) {
+          if (current === version) setState({ user: null, loading: false, error: '' });
+          return;
+        }
+
+        const metadata = authUser.user_metadata ?? {};
+        const profile = {
+          email: authUser.email,
+          name: metadata.name || metadata.full_name || metadata.user_name || metadata.given_name || null,
+          picture: metadata.picture || metadata.avatar_url || null,
+        };
+        const existing = await supabase.from('Users').select('email').eq('email', profile.email).maybeSingle();
+        if (current !== version) return;
+        if (existing.error || (!existing.data &&
+          (await supabase.from('Users').upsert(profile, { onConflict: 'email', ignoreDuplicates: true })).error)) {
+          if (current === version) setState({ user: { ...profile, id: authUser.id }, loading: false, error: 'Could not save your profile.' });
+          return;
+        }
+        if (current === version) setState({ user: { ...profile, id: authUser.id }, loading: false, error: '' });
+      } catch {
+        if (current === version) setState({ user: null, loading: false, error: 'Could not verify your sign-in.' });
       }
+    }
 
-      setUser(existingUsers[0]);
-    };
-
-    // Initialize on mount
-    initializeUser();
-
-    // Listen for auth state changes (e.g., after Google OAuth redirect)
-    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
-      initializeUser();
+    void loadUser();
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'INITIAL_SESSION') return;
+      version++;
+      clearTimeout(scheduled);
+      if (event === 'SIGNED_OUT') {
+        request?.abort();
+        loadedToken = null;
+        setState({ user: null, loading: false, error: '' });
+      } else scheduled = setTimeout(loadUser, 0);
     });
 
     return () => {
-      authListener?.subscription?.unsubscribe?.();
+      version++;
+      clearTimeout(scheduled);
+      request?.abort();
+      data.subscription.unsubscribe();
     };
   }, []);
 
-  return (
-    <UserDetailContext.Provider value={{ user, setUser }}>
-      <div>{children}</div>
-    </UserDetailContext.Provider>
-  );
+  return <UserDetailContext.Provider value={state}>{children}</UserDetailContext.Provider>;
 }
 
-export default AppProvider;
-
-export const useUser = () => {
-  const context = useContext(UserDetailContext);
-  return context;
-};
+export function useUser() {
+  return useContext(UserDetailContext);
+}

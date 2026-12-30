@@ -1,149 +1,114 @@
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import axios from 'axios';
-import { Loader2, Loader2Icon, RefreshCw } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react'
+import { Loader2Icon, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import QuestionListContainer from './QuestionListContainer';
-import { supabase } from '@/services/supabaseClient';
+import { recruiterHeaders } from '@/services/supabaseClient';
 import { useUser } from '@/app/provider';
+import { publishInterview } from '@/services/recruiterInterviews';
+import { questionRequestSchema, questionsSchema } from '@/lib/contracts';
+import { questionListIssue } from '@/lib/interviewSettings';
 import { v4 as uuidv4 } from 'uuid';
 
-
-function QuestionList({ formData, onCreateLink }) {
-
+export default function QuestionList({ formData, onCreateLink }) {
+  const [generation, setGeneration] = useState(0);
+  const [questions, setQuestions] = useState([]);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [questionList, setQuestionList] = useState();
-  const [genError, setGenError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const publication = useRef(null);
+  const savingRef = useRef(false);
   const { user } = useUser();
-  const [saveLoading, setSaveLoading] = useState(false);
-  const requestedRef = useRef(false); // React strict-mode runs effects twice in dev -> only ask the AI once
+  const editIssue = questions.length ? questionListIssue(formData.settings, questions) : null;
 
   useEffect(() => {
-    if (formData && !requestedRef.current) {
-      requestedRef.current = true;
-      GenerateQuestionList();
-    }
-  }, [formData])
+    const controller = new AbortController();
 
-  const GenerateQuestionList = async () => {
-    setLoading(true);
-    setGenError('');
-    try {
-      const result = await axios.post('/api/ai-model', { ...formData });
-      const questions = result.data?.interviewQuestions
-        || JSON.parse(result.data?.content || '{}')?.interviewQuestions;
-
-      if (!Array.isArray(questions) || questions.length === 0) {
-        throw new Error('No questions were generated.');
+    // Deferring one tick cancels the first development Strict Mode effect before dispatch.
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const input = questionRequestSchema.parse(formData);
+        const headers = await recruiterHeaders();
+        if (controller.signal.aborted) return;
+        const { data } = await axios.post('/api/ai-model', input, { headers, signal: controller.signal });
+        setQuestions(questionsSchema.parse(data).interviewQuestions);
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(failure.response?.data?.error || 'Check the interview details and try again.');
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
-      setQuestionList(questions);
-    }
-    catch (e) {
-      const message = e?.response?.data?.error || e?.message || 'Server Error, Try Again!';
-      console.error('Question generation failed:', message);
-      setGenError(message);
-      toast.error(message);
-    }
-    finally {
-      setLoading(false);
-    }
-  }
+    }, 0);
 
-  const onFinish = async () => {
-    if (!questionList?.length) {
-      toast.error('Generate the questions first.');
-      return;
-    }
-    setSaveLoading(true);
-
-    const interview_id = uuidv4();
-
-    const payload = {
-      jobPosition: formData?.jobPosition,
-      jobDescription: formData?.jobDescription,
-      duration: formData?.duration,
-      type: formData?.type,
-      questionList,
-      userEmail: user?.email ?? null,
-      interview_id,
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
     };
+  }, [formData, generation]);
 
-    // Interview created "according to resume"
-    if (formData?.candidateName) payload.candidateName = formData.candidateName;
-    if (formData?.candidateEmail) payload.candidateEmail = formData.candidateEmail;
-    if (formData?.resume) payload.resumeText = String(formData.resume).slice(0, 12000);
-    if (formData?.matchScore !== undefined) payload.resumeMatchScore = formData.matchScore;
+  async function publish() {
+    const result = questionsSchema.safeParse({ interviewQuestions: questions });
+    if (!result.success || editIssue || !user || savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    publication.current ??= uuidv4();
 
     try {
-      const { data, error } = await supabase
-        .from('interviews')
-        .insert(payload)
-        .select('interview_id')
-        .single();
-
-      if (error) throw error;
-      if (!data?.interview_id) throw new Error('The interview was not saved.');
-
-      onCreateLink(data.interview_id, questionList.length);
-    } catch (error) {
-      console.error('Could not save interview:', error?.message, error?.code, error?.details);
-
-      if (error?.code === 'PGRST205' || error?.code === '42P01') {
-        toast.error("Supabase table 'interviews' is missing. Run supabase/schema.sql in the Supabase SQL Editor (see README), then try again.", { duration: 10000 });
-      } else if (error?.code === 'PGRST204') {
-        toast.error(`A column is missing in your Supabase 'interviews' table (${error.message}). Run supabase/schema.sql again.`, { duration: 10000 });
-      } else if (error?.code === '42501') {
-        toast.error('Supabase blocked the insert (Row Level Security). Run supabase/schema.sql to add the access policies.', { duration: 10000 });
-      } else {
-        toast.error(error?.message || 'Could not save the interview. Check your Supabase table and access policies.');
-      }
+      const saved = await publishInterview({
+        interviewId: publication.current,
+        jobPosition: formData.jobPosition.trim(),
+        jobDescription: formData.jobDescription.trim(),
+        duration: formData.duration,
+        type: formData.type,
+        ...(formData.settings ? { settings: formData.settings } : {}),
+        questionList: result.data.interviewQuestions.map(({ type, question, difficulty }) => ({
+          type, question, ...(difficulty ? { difficulty } : {}),
+        })),
+      });
+      if (!saved) throw new Error();
+      onCreateLink(publication.current, questions.length);
+    } catch {
+      toast.error('Could not publish this interview. Please try again.');
     } finally {
-      setSaveLoading(false);
+      savingRef.current = false;
+      setSaving(false);
     }
   }
 
   return (
     <div>
-      {loading &&
-        <div className='p-5 bg-blue-50 rounded-xl border border-primary flex gap-5 items-center'>
-          <Loader2Icon className='animate-spin' />
-          <div>
-            <h2 className='font-medium'>Generating Interview Questions</h2>
-            <p className='text-primary'>
-              {formData?.resume
-                ? "Our AI is crafting questions from the candidate's resume and the job description"
-                : 'Our AI is Crafting personalized questions based on your job position'}
-            </p>
-          </div>
+      {loading && <p className='flex items-center gap-3 rounded-xl border p-5' role='status'><Loader2Icon className='animate-spin' />Generating interview questions…</p>}
+      {!loading && error && (
+        <div className='flex items-center justify-between gap-3 rounded-xl bg-red-50 p-5'>
+          <p role='alert'>{error}</p>
+          <Button variant='outline' onClick={() => setGeneration((value) => value + 1)}><RefreshCw />Try again</Button>
         </div>
-      }
-
-      {!loading && genError &&
-        <div className='p-5 bg-red-50 rounded-xl border border-red-200 flex gap-5 items-center justify-between'>
-          <div>
-            <h2 className='font-medium text-red-700'>Could not generate questions</h2>
-            <p className='text-sm text-red-600'>{genError}</p>
-          </div>
-          <Button variant={'outline'} onClick={() => GenerateQuestionList()}>
-            <RefreshCw /> Try again
-          </Button>
+      )}
+      {!error && !loading && questions.length > 0 && (
+        <div className='rounded-xl border bg-white p-5'>
+          <h2 className='mb-5 text-lg font-bold'>Review interview questions</h2>
+          {questions.map(({ type, question, difficulty, grounding }, index) => (
+            <label key={index} className='mb-3 block rounded-xl border p-3'>
+              <span className='text-sm text-primary'>Question {index + 1} · {type}{difficulty && ` · ${difficulty}`}</span>
+              {grounding && [...grounding.requirements, ...grounding.resume].length > 0 &&
+                <span className='ml-2 text-xs text-gray-600'>Draft source IDs {[...grounding.requirements, ...grounding.resume].join(', ')}</span>}
+              <Textarea value={question} maxLength={350} disabled={saving} onChange={(event) => {
+                setQuestions((previous) => previous.map((item, i) =>
+                  i === index ? { ...item, question: event.target.value } : item
+                ));
+              }} />
+            </label>
+          ))}
         </div>
-      }
-
-      {questionList?.length > 0 &&
-        <div>
-          <QuestionListContainer questionList={questionList} />
-        </div>
-      }
-
-      <div className='flex justify-end mt-10'>
-        <Button onClick={() => onFinish()} disabled={saveLoading || loading || !questionList?.length}>
-          {saveLoading && <Loader2 className='animate-spin' />}
-          Create Interview Link & Finish
+      )}
+      {editIssue && !loading && !error && <p className='mt-3 text-sm text-red-700' role='alert'>{editIssue}</p>}
+      <div className='mt-10 flex justify-end'>
+        <Button onClick={publish} disabled={saving || loading || Boolean(error || editIssue) || !questions.length || questions.some(({ question }) => !question.trim())}>
+          {saving ? 'Publishing…' : 'Create Interview Link & Finish'}
         </Button>
       </div>
     </div>
-  )
+  );
 }
-
-export default QuestionList

@@ -1,13 +1,11 @@
 "use client";
 import React, { useRef, useState } from "react";
-import axios from "axios";
 import { toast } from "sonner";
+import { resumeFileLimitMB, resumeFileTypes, uploadResumeText } from "@/services/resumeUpload";
 import { ArrowRight, FileText, Loader2, CloudUpload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-
-const MAX_MB = 5;
 
 function ResumeForm({ values, onChange, onSubmit, submitting }) {
   const fileRef = useRef(null);
@@ -17,21 +15,13 @@ function ResumeForm({ values, onChange, onSubmit, submitting }) {
 
   const handleFile = async (file) => {
     if (!file) return;
-    if (file.size > MAX_MB * 1024 * 1024) {
-      toast.error(`File is too large. Max size is ${MAX_MB} MB.`);
-      return;
-    }
-
     setReading(true);
     try {
-      const body = new FormData();
-      body.append("file", file);
-      const res = await axios.post("/api/resume-extract", body);
-      onChange("resumeText", res.data.text);
+      onChange("resumeText", await uploadResumeText(file));
       setFileName(file.name);
       toast.success("Resume read successfully");
     } catch (e) {
-      toast.error(e?.response?.data?.error || "Could not read this file. Paste the resume text instead.");
+      toast.error(e?.response?.data?.error || e.message || "Could not read this file. Paste the resume text instead.");
     } finally {
       setReading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -52,6 +42,7 @@ function ResumeForm({ values, onChange, onSubmit, submitting }) {
         <h2 className="text-sm font-medium">Job Position</h2>
         <Input
           placeholder="e.g. Full Stack Developer"
+          maxLength={160}
           className="mt-2"
           value={values.jobPosition}
           onChange={(e) => onChange("jobPosition", e.target.value)}
@@ -62,6 +53,7 @@ function ResumeForm({ values, onChange, onSubmit, submitting }) {
         <h2 className="text-sm font-medium">Job Description</h2>
         <Textarea
           placeholder="Paste the job description here"
+          maxLength={6000}
           className="h-[200px] mt-2"
           value={values.jobDescription}
           onChange={(e) => onChange("jobDescription", e.target.value)}
@@ -97,13 +89,13 @@ function ResumeForm({ values, onChange, onSubmit, submitting }) {
           <p className="font-medium">
             {reading ? "Reading resume..." : fileName ? fileName : "Click to upload or drag & drop the resume"}
           </p>
-          <p className="text-sm text-gray-500">PDF, DOCX or TXT - up to {MAX_MB} MB</p>
+          <p className="text-sm text-gray-500">PDF, DOCX or TXT - up to {resumeFileLimitMB} MB</p>
         </div>
         {/* kept outside the clickable zone, otherwise the programmatic click bubbles back up and loops */}
         <input
           ref={fileRef}
           type="file"
-          accept=".pdf,.docx,.txt,.md"
+          accept={resumeFileTypes}
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
@@ -121,6 +113,7 @@ function ResumeForm({ values, onChange, onSubmit, submitting }) {
           )}
         </div>
         <Textarea
+          maxLength={12000}
           placeholder="...or paste the resume text here. Text read from an uploaded file also appears here so you can check it."
           className="h-[220px] mt-2"
           value={values.resumeText}
@@ -131,7 +124,7 @@ function ResumeForm({ values, onChange, onSubmit, submitting }) {
       <div className="mt-7 flex justify-end">
         <Button onClick={onSubmit} disabled={!canSubmit || submitting || reading}>
           {submitting && <Loader2 className="animate-spin" />}
-          Check Match <ArrowRight />
+          Review Resume Evidence <ArrowRight />
         </Button>
       </div>
     </div>

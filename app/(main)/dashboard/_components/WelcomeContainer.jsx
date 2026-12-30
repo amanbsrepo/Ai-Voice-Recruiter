@@ -2,8 +2,10 @@
 import { useUser } from "@/app/provider";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import Link from "next/link";
+import { supabase } from "@/services/supabaseClient";
+import { toast } from "sonner";
 import React from "react";
+import { offlineMode } from "@/lib/offline";
 
 function WelcomeContainer() {
   const { user } = useUser();
@@ -14,24 +16,26 @@ function WelcomeContainer() {
           Welcome Back{user?.name ? `, ${user.name}` : ","}
         </h2>
         <h2 className="text-gray-500">
-          AI-Driven Interview,Hassel-Free Hiring
+          AI-assisted interviews, reviewed by you
         </h2>
       </div>
-      {user?.picture ? (
-        <Image
-          src={user.picture}
-          alt="userAvatar"
-          width={50}
-          height={50}
-          className="rounded-full"
-        />
-      ) : (
-        !user && (
-          <Button asChild variant={"outline"}>
-            <Link href="/auth">Login</Link>
-          </Button>
-        )
-      )}
+      <div className="flex items-center gap-3">
+        {/^https:\/\/lh3\.googleusercontent\.com\//.test(user?.picture || "") && (
+          <Image src={user.picture} alt="Recruiter avatar" width={50} height={50} className="rounded-full" />
+        )}
+        <Button variant="outline" onClick={async () => {
+          try {
+            if (!offlineMode) {
+              const response = await fetch('/api/recruiter/session', { method: 'DELETE' });
+              if (!response.ok) throw new Error();
+            }
+            const { error } = await supabase.auth.signOut();
+            if (error) throw error;
+          } catch {
+            toast.error("Could not sign out. Please try again.");
+          }
+        }}>Sign out</Button>
+      </div>
     </div>
   );
 }

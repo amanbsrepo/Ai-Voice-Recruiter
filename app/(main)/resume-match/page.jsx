@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
+import { recruiterHeaders } from "@/services/supabaseClient";
 import { ArrowLeft, Loader2Icon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Progress } from "@/components/ui/progress";
@@ -31,7 +32,7 @@ function ResumeMatch() {
         resumeText: form.resumeText,
         jobPosition: form.jobPosition,
         jobDescription: form.jobDescription,
-      });
+      }, { headers: await recruiterHeaders() });
       setResult(res.data);
       setStep(2);
     } catch (e) {
@@ -41,7 +42,7 @@ function ResumeMatch() {
     }
   };
 
-  const onCreateInterview = ({ candidateName, candidateEmail, duration, type }) => {
+  const onCreateInterview = ({ duration, type, settings }) => {
     if (!form.jobPosition.trim()) {
       toast("Please enter the job position first (go back and fill it in)");
       return;
@@ -51,12 +52,9 @@ function ResumeMatch() {
       jobDescription: form.jobDescription.trim(),
       duration,
       type,
+      settings,
       resume: form.resumeText,
-      matchedSkills: result?.matchedSkills || [],
-      missingSkills: result?.missingSkills || [],
-      matchScore: result?.matchScore,
-      candidateName,
-      candidateEmail,
+      resumeEvidence: result.evidence,
     });
     setStep(3);
   };
@@ -92,7 +90,7 @@ function ResumeMatch() {
       {step === 1 && (
         <>
           <p className="text-gray-500 mb-4">
-            Upload a candidate&apos;s resume and the job description. We&apos;ll show how well they match and
+            Upload a candidate&apos;s resume and the job description. We&apos;ll prepare job-related evidence and
             can create an interview based on the resume.
           </p>
           {analysing && (

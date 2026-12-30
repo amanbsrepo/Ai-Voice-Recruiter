@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Copy, Send, Trash2 } from "lucide-react";
+import { ArrowRight, Copy, Trash2 } from "lucide-react";
 import moment from "moment";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { supabase } from "@/services/supabaseClient";
+import { offlineMode } from "@/lib/offline";
+import { deleteOwnedInterview } from "@/services/recruiterInterviews";
 import { copyToClipboard, getInterviewUrl as buildInterviewUrl } from "@/lib/utils";
 import {
   AlertDialog,
@@ -29,35 +30,10 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
     else toast.error("Failed to copy link");
   };
 
-  const onSend = () => {
-    const interviewUrl = getInterviewUrl();
-    window.location.href = `mailto:?subject=AI Recruiter Interview Link&body=Hi, I would like to schedule an interview with you. Please find the link below:\n\n${interviewUrl}`;
-    toast.success("Email opened with pre-filled link!");
-  };
-
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      // Delete interview results first (if any)
-      const { error: resultsError } = await supabase
-        .from("interview_results")
-        .delete()
-        .eq("interview_id", interview.interview_id);
-
-      if (resultsError) {
-        console.error("Error deleting interview results:", resultsError);
-      }
-
-      // Delete the interview
-      const { error: interviewError } = await supabase
-        .from("interviews")
-        .delete()
-        .eq("interview_id", interview.interview_id);
-
-      if (interviewError) {
-        throw interviewError;
-      }
-
+      if (!await deleteOwnedInterview(interview.interview_id)) throw new Error();
       toast.success("Interview deleted successfully!");
       setShowDeleteAlert(false);
 
@@ -65,8 +41,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
       if (onDelete) {
         onDelete();
       }
-    } catch (error) {
-      console.error("Error deleting interview:", error);
+    } catch {
       toast.error("Failed to delete interview. Please try again.");
     } finally {
       setDeleting(false);
@@ -86,7 +61,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
 </h2>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                 <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-300">
-                  {moment(interview?.created_at).format("DD MMM YYYY")}
+                  {interview?.created_at ? moment(interview.created_at).format("DD MMM YYYY") : "Date unavailable"}
                 </span>
                 <span className="text-xs text-gray-300 dark:text-gray-500">
                   •
@@ -117,7 +92,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
         </div>
 
         {/* Action Buttons */}
-        {!viewDetail ? (
+        {!viewDetail && offlineMode ? (
           <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
             <Button
               variant="outline"
@@ -127,28 +102,11 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
               <Copy size={16} className="text-gray-600 dark:text-gray-300" />
               <span>Copy Link</span>
             </Button>
-            <Button
-              className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 py-2 text-sm sm:text-base"
-              onClick={onSend}
-            >
-              <Send size={16} className="text-white" />
-              <span>Send</span>
-            </Button>
           </div>
         ) : (
-          <Link
-            href={`/recruiter/scheduled-interview/${interview?.interview_id}/details`}
-            passHref
-          >
-            <Button
-              as="a"
-              className="mt-4 sm:mt-5 w-full gap-2 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 py-2 text-sm sm:text-base"
-              variant="outline"
-            >
-              View Details
-              <ArrowRight className="h-4 w-4 dark:text-gray-300" />
-            </Button>
-          </Link>
+          <Button asChild variant="outline" className="w-full">
+            <Link href={`/scheduled-interview/${interview.interview_id}/details`}>View Details <ArrowRight /></Link>
+          </Button>
         )}
       </div>
 
@@ -170,7 +128,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
                   All candidate responses (
                   {interview["interview_results"]?.length || 0} candidates)
                 </li>
-                <li>All feedback and ratings</li>
+                <li>Saved interview observations</li>
               </ul>
             </div>
           </AlertDialogHeader>

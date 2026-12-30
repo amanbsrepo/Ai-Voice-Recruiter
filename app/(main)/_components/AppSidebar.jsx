@@ -29,7 +29,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="flex items-center mt-5">
         <Image
-          src={"/logo.png"}
+          src={"/logo1.png"}
+          priority
           alt="logo"
           width={200}
           height={100}

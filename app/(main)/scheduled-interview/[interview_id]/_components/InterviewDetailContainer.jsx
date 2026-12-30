@@ -7,7 +7,8 @@ import {
 import moment from "moment";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/services/supabaseClient";
+import { deleteOwnedInterview } from "@/services/recruiterInterviews";
+import { parseInterviewTypes, parseQuestionList } from "@/lib/interviews";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -26,50 +27,18 @@ function InterviewDetailContainer({ interviewDetail }) {
   const [deleting, setDeleting] = useState(false);
   const router = useRouter();
 
-  const parsedQuestions = (() => {
-    const raw = interviewDetail?.questionList;
-
-    try {
-      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-      if (Array.isArray(parsed)) return parsed;
-      if (Array.isArray(parsed?.interviewQuestions))
-        return parsed.interviewQuestions;
-      return [];
-    } catch {
-      return [];
-    }
-  })();
-
+  const parsedQuestions = parseQuestionList(interviewDetail.questionList);
+  const types = parseInterviewTypes(interviewDetail.type).join(", ");
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      // Delete interview results first (if any)
-      const { error: resultsError } = await supabase
-        .from("interview_results")
-        .delete()
-        .eq("interview_id", interviewDetail.interview_id);
-
-      if (resultsError) {
-        console.error("Error deleting interview results:", resultsError);
-      }
-
-      // Delete the interview
-      const { error: interviewError } = await supabase
-        .from("interviews")
-        .delete()
-        .eq("interview_id", interviewDetail.interview_id);
-
-      if (interviewError) {
-        throw interviewError;
-      }
-
+      if (!await deleteOwnedInterview(interviewDetail.interview_id)) throw new Error();
       toast.success("Interview deleted successfully!");
       setShowDeleteAlert(false);
 
       // Redirect to dashboard
-      router.push("/recruiter/dashboard");
-    } catch (error) {
-      console.error("Error deleting interview:", error);
+      router.push("/dashboard");
+    } catch {
       toast.error("Failed to delete interview. Please try again.");
     } finally {
       setDeleting(false);
@@ -112,12 +81,12 @@ function InterviewDetailContainer({ interviewDetail }) {
             </h2>
           </div>
 
-          {interviewDetail?.type && (
+          {types && (
             <div>
               <h2 className="text-sm text-gray-500">Type</h2>
               <h2 className="font-bold flex text-sm items-center gap-2">
                 <Clock className="h-4 w-4" />
-                {JSON.parse(interviewDetail?.type)[0]}
+                {types}
               </h2>
             </div>
           )}
@@ -166,7 +135,7 @@ function InterviewDetailContainer({ interviewDetail }) {
                   {interviewDetail["interview_results"]?.length || 0}{" "}
                   candidates)
                 </li>
-                <li>All feedback and ratings</li>
+                <li>Saved interview observations</li>
               </ul>
             </div>
           </AlertDialogHeader>

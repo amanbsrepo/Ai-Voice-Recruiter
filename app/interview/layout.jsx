@@ -7,7 +7,7 @@ function InterviewLayout({children}) {
   const [interviewInfo,setInterviewInfo]=useState();
   return (
     <InterviewDataContext.Provider value={{interviewInfo,setInterviewInfo}}>
-    <div className='bg-secondary'>
+    <div className='min-h-screen bg-secondary'>
         <InterviewHeader/>
         {children}
     </div>

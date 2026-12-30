@@ -1,16 +1,21 @@
-import React from 'react'
-import DashboardProvider from "./provider";
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { recruiterCookie, verifiedRecruiter } from '@/lib/api';
+import { offlineMode } from '@/lib/offline';
+import RecruiterLayout from './RecruiterLayout';
 
+export default async function DashboardLayout({ children }) {
+  if (offlineMode) return <RecruiterLayout>{children}</RecruiterLayout>;
 
-function DshboardLayout({children}){
-  return (
-      <div className='bg-secondary'>
-        <DashboardProvider>
-          <div className='p-10'>
-          {children}
-          </div>
-            </DashboardProvider></div>
-  )
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return <p className='p-10'>Configure Supabase or use offline development mode.</p>;
+  }
+
+  try {
+    await verifiedRecruiter((await cookies()).get(recruiterCookie)?.value);
+  } catch {
+    redirect('/auth');
+  }
+
+  return <RecruiterLayout>{children}</RecruiterLayout>;
 }
-
-export default DshboardLayout

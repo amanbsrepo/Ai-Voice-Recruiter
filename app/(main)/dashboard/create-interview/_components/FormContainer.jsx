@@ -1,110 +1,81 @@
-import React, { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { InterviewType } from "@/services/Constants";
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { useState } from 'react';
+import { resumeFileTypes, uploadResumeText } from '@/services/resumeUpload';
+import InterviewSettings from './InterviewSettings';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { InterviewType } from '@/services/Constants';
+import { interviewDurations } from '@/lib/contracts';
+import { Button } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
 
-function FormContainer({ onHandleInputChange , GoToNext}) 
-{
-  const [interviewType, setInterviewType] = useState([]);
+export default function FormContainer({ formData, onHandleInputChange, goToNext }) {
+  const types = formData.type;
+  const [reading, setReading] = useState(false);
+  const [fileError, setFileError] = useState('');
 
-  useEffect(() => {
-    if (interviewType) {
-      onHandleInputChange('type', interviewType);
+  async function upload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setReading(true);
+    setFileError('');
+    try {
+      onHandleInputChange('resume', await uploadResumeText(file));
+    } catch (error) {
+      setFileError(error.response?.data?.error ?? (error.response ? 'Could not read the resume.' : error.message));
+    } finally {
+      setReading(false);
     }
-  }, [interviewType]);
-
-
-const AddInterviewType=(type)=>
-{
-const data=interviewType.includes(type);
-if(!data)
-{
-setInterviewType((prev) => [...prev, type])
-}
-else
-{
-  const result=interviewType.filter(item=>item!=type);
-  setInterviewType(result);
-}
-}
+  }
 
   return (
-    <div className="p-5 bg-white rounded-xl">
-      <div>
-        <h2 className="text-sm font-medium">Job Postion</h2>
-        <Input
-          placeholder="e.g. Full Stack Developer"
-          className="mt-2"
-          onChange={(event) =>
-            onHandleInputChange("jobPosition", event.target.value)
-          }
-        />
-      </div>
-
-      <div className="mt-5">
-        <h2 className="text-sm font-medium">Job Description</h2>
-        <Textarea
-          placeholder="Enter details job description"
-          className="h-[200px] mt-2"
-          onChange={(event) =>
-            onHandleInputChange("jobDescription", event.target.value)
-          }
-        />
-      </div>
-
-      <div className="mt-5">
-        <h2 className="text-sm font-medium">Interview Duration</h2>
-        <Select
-          onValueChange={(value) => onHandleInputChange("duration", value)}
-        >
-          <SelectTrigger className="w-full mt-2">
-            <SelectValue placeholder="Select Duration" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="5 Min">5 Min</SelectItem>
-            <SelectItem value="15 Min">15 Min</SelectItem>
-            <SelectItem value="30 Min">30 Min</SelectItem>
-            <SelectItem value="45 Min">45 Min</SelectItem>
-            <SelectItem value="60 Min">60 Min</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="mt-5">
-        <h2 className="text-sm font-medium">Interview Type</h2>
-        <div className="flex gap-3 flex-wrap mt-2">
-          {InterviewType.map((type, index) => (
-            <div
-              key={index}
-              className={`flex items-center cursor-pointer gap-2
-               p-1 px-2 bg-white border border-gray-300 
-              rounded-2xl hover:bg-secondary 
-              ${interviewType.includes(type.title)&&'bg-blue-100 text-primary'}`}
-              onClick={() => AddInterviewType(type.title)}
-            >
-              <type.icon className="h-4 w-4" />
-              <span>{type.title}</span>
-            </div>
-          ))}
+    <div className='rounded-xl bg-white p-5'>
+      <label className='block text-sm font-medium'>
+        Job Position
+        <Input className='mt-2' value={formData.jobPosition} placeholder='e.g. Full Stack Developer' maxLength={160}
+          onChange={(event) => onHandleInputChange('jobPosition', event.target.value)} />
+      </label>
+      <label className='mt-5 block text-sm font-medium'>
+        Job Description
+        <Textarea className='mt-2 h-[200px]' value={formData.jobDescription} placeholder='Enter the job description' maxLength={6000}
+          onChange={(event) => onHandleInputChange('jobDescription', event.target.value)} />
+      </label>
+      <label className='mt-5 block text-sm font-medium'>
+        Interview Duration
+        <select className='mt-2 w-full rounded-md border bg-white p-2' value={formData.duration}
+          onChange={(event) => onHandleInputChange('duration', event.target.value)}>
+          <option value=''>Select Duration</option>
+          {interviewDurations.map((value) => <option key={value}>{value}</option>)}
+        </select>
+      </label>
+      <label className='mt-5 block text-sm font-medium'>
+        Resume (optional)
+        <Input className='mt-2' type='file' accept={resumeFileTypes} disabled={reading} onChange={upload} />
+      </label>
+      {reading && <p role='status' className='text-sm'>Reading resume…</p>}
+      {fileError && <p role='alert' className='text-sm text-red-700'>{fileError}</p>}
+      {formData.resume && (
+        <div className='mt-2 flex items-center gap-2 text-sm'>
+          <span>Resume ready for preparation</span>
+          <Button type='button' variant='outline' disabled={reading} onClick={() => onHandleInputChange('resume', undefined)}>Remove resume</Button>
         </div>
-      </div>
-
-      <div className="mt-7 flex justify-end" onClick={()=>GoToNext()}>
-        <Button>
-          Generate Question <ArrowRight />
-        </Button>
+      )}
+      <InterviewSettings settings={formData.settings} duration={formData.duration}
+        onChange={(settings) => onHandleInputChange('settings', settings)} />
+      <fieldset className='mt-5 flex flex-wrap gap-3'>
+        <legend className='mb-2 text-sm font-medium'>Interview Type</legend>
+        {InterviewType.map(({ title, icon: Icon }) => (
+          <Button key={title} type='button' variant={types.includes(title) ? 'default' : 'outline'} aria-pressed={types.includes(title)}
+            className='rounded-full' onClick={() => onHandleInputChange('type',
+              types.includes(title) ? types.filter((type) => type !== title) : [...types, title]
+            )}>
+            <Icon />{title}
+          </Button>
+        ))}
+      </fieldset>
+      <div className='mt-7 flex justify-end'>
+        <Button disabled={reading} onClick={goToNext}>Generate Question <ArrowRight /></Button>
       </div>
     </div>
   );
 }
-
-export default FormContainer;
