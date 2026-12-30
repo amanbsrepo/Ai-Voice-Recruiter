@@ -32,6 +32,29 @@ jobs:
           curl --retry 20 --retry-delay 1 --retry-connrefused -sf http://127.0.0.1:3000/auth > /dev/null
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/http-smoke.mjs http://127.0.0.1:3000
 
+  sign-in:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_DEMO_MODE: "true"
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:9
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the site with both the demo and Google sign-in
+        run: npm run build
+      - name: Check that demo visitors cannot reach recruiter data
+        run: |
+          npm run start -- --hostname 127.0.0.1 --port 3000 &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sf http://127.0.0.1:3000/auth > /dev/null
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/http-smoke.mjs http://127.0.0.1:3000 --production-guards
+
   database:
     runs-on: ubuntu-latest
     timeout-minutes: 15
