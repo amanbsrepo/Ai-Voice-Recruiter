@@ -77,7 +77,7 @@ export default function InterviewInvitations({ interviewId, manage = false }) {
       {status && <p role='status' className='text-sm'>{status}</p>}
       {issued && (
         <div className='space-y-2'>
-          <p className='text-sm'>This link can be redeemed once. It expires {new Date(issued.expires_at).toLocaleString()}.</p>
+          <p className='text-sm'>This link can be redeemed once. It expires {new Date(issued.expiresAt).toLocaleString()}.</p>
           <Input aria-label='New invitation link' value={issued.url} readOnly onFocus={(event) => event.target.select()} />
           <Button variant='outline' onClick={async () =>
             setStatus(await copyToClipboard(issued.url) ? 'Invitation copied.' : 'Select and copy the invitation manually.')

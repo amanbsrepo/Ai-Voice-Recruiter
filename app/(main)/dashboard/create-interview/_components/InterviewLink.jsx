@@ -32,7 +32,7 @@ function InterviewLink({ interview_id, formData, questionCount, newInterviewHref
         alt="check"
         width={200}
         height={200}
-        className="w-[50px] h-[50px]"
+        className="size-[50px] rounded-full object-cover"
       />
 
       <h2 className='font-bold text-lg mt-4'>Your AI Interview is Ready!</h2>

@@ -104,7 +104,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
             </Button>
           </div>
         ) : (
-          <Button asChild variant="outline" className="w-full">
+          <Button asChild variant="outline" className="mt-4 w-full">
             <Link href={`/scheduled-interview/${interview.interview_id}/details`}>View Details <ArrowRight /></Link>
           </Button>
         )}

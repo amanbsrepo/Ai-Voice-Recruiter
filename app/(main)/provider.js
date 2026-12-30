@@ -8,7 +8,7 @@ function DashboardProvider({ children }){
     <SidebarProvider>
      <AppSidebar></AppSidebar>
       <div className='w-full p-10'>
-            {/* <SidebarTrigger /> */}
+            <SidebarTrigger className="m-3 md:hidden" />
             <WelcomeContainer/>
         {children}
      </div>
