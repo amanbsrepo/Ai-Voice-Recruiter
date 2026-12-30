@@ -20,7 +20,7 @@ function post(payload) {
   return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
 }
 
-for (const path of ['/auth', `/interview/${demoInterviewId}`]) await request(path, 200);
+for (const path of ['/auth', '/privacy', `/interview/${demoInterviewId}`]) await request(path, 200);
 async function opensSignIn() {
   const home = await request('/', 307);
   assert.equal(new URL(home.headers.get('location'), base).pathname, '/auth');

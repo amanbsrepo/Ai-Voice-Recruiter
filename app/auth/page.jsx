@@ -2,6 +2,7 @@
 import { googleAvailable, signInDemo, signInGoogle } from "@/services/supabaseClient";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { demoActive, demoEnabled, offlineMode, setDemoSession } from "@/lib/offline";
@@ -82,6 +83,7 @@ function Login() {
               <a className="underline" href={setupGuide} target="_blank" rel="noreferrer">See how to set it up</a>
             </p>
           )}
+          <Link className="mt-5 text-sm text-gray-600 underline" href="/privacy">Privacy</Link>
           {(error || sessionError || (!googleReady && !showDemo)) && (
             <p role="alert" className="mt-3 max-w-[350px] text-center text-sm text-red-700">{error || sessionError || "Supabase is not configured."}</p>
           )}
