@@ -172,7 +172,7 @@ export default function JoinInterview({ durable = false, live = false }) {
                   <h3 className='font-bold'>Before you begin</h3>
                   <p className='text-sm'>{live ? 'Use fictional answers. Vapi transcribes the live call, and the application stores the verified transcript and drafts observations for recruiter review.' :
                     durable ? 'This pilot generates synthetic voice turns. It stores those turns and draft observations for the recruiter. Use this pilot only with synthetic interviews.' :
-                    offlineMode ? 'This demo uses a simulated call and stores synthetic observations in this browser.' :
+                    offlineMode ? 'Answer each question by typing or speaking. The report quotes your own answers and is saved only in this browser.' :
                     'The AI voice provider processes your audio and transcribes the interview. Allow microphone access when prompted and use a quiet place.'}</p>
                 </div>
               </div>
@@ -180,7 +180,7 @@ export default function JoinInterview({ durable = false, live = false }) {
                 <input type='checkbox' checked={consent} onChange={(event) => setConsent(event.target.checked)} />
                 {live ? 'I agree to the live voice test, transcription, and recruiter review of draft observations.' :
                   durable ? 'I agree to store the synthetic transcript and draft observations.' :
-                  `I agree to start the ${offlineMode ? 'simulated interview' : 'voice interview and transcription'}.`}
+                  `I agree to start the ${offlineMode ? 'demo interview' : 'voice interview and transcription'}.`}
               </label>
               {joinError && <p role='alert' className='text-red-700'>{joinError}</p>}
               <Button className='mt-5 w-full font-bold' disabled={(!durable && !name.trim()) || !consent} onClick={join}><Video /> Join Interview</Button>

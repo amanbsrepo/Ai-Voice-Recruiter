@@ -7,17 +7,8 @@ import Image from 'next/image';
 import { Loader2Icon, Mic, MicOff, Phone, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InterviewDataContext } from '@/context/InterviewDataContext';
-import { offlineMode } from '@/lib/offline';
-import { createMockVoice } from '@/lib/mockVoice';
 import { createVoiceSession, liveVoiceTestSeconds, savedAssistantCall } from '@/lib/voiceSession';
-import { feedbackSchema } from '@/lib/contracts';
-import { supabase } from '@/services/supabaseClient';
 import AlertConfirmation from './_components/AlertConfirmation';
-
-function demoSeconds(interview) {
-  const seconds = (Number.parseInt(interview.duration, 10) || 15) * 60;
-  return Math.min(seconds, 3600);
-}
 
 export default function LegacyVoice({ liveTest, liveWorkflow }) {
   const { interviewInfo, setInterviewInfo } = useContext(InterviewDataContext);
@@ -29,7 +20,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
   const voice = useRef(null);
   const dispatched = useRef(false);
   const [retry, setRetry] = useState(0);
-  const [state, setState] = useState(offlineMode ? 'connecting' : 'ready');
+  const [state, setState] = useState('ready');
   const [error, setError] = useState('');
   const [assistantSpeaking, setAssistantSpeaking] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -63,7 +54,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
   }, [startedAt, state]);
 
   useEffect(() => {
-    if (!attempt || attempt.outcome || (!offlineMode && (!liveReady || !retry))) return;
+    if (!attempt || attempt.outcome || !liveReady || !retry) return;
     const controller = new AbortController();
     let session;
     let microphone;
@@ -74,7 +65,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
       setState('failed');
     }
 
-    async function saveOutcome(result) {
+    function saveOutcome() {
       if (liveWorkflow) {
         microphone?.stop();
         void fetch(liveEndpoint, { method: 'POST', keepalive: true,
@@ -83,34 +74,8 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
         router.replace(`/interview/${interview_id}/completed`);
         return;
       }
-      let outcome = 'ended';
-      if (offlineMode) {
-        setState('saving');
-        try {
-          const response = await fetch('/api/ai-feedback', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ turns: result.turns }),
-            signal: controller.signal,
-          });
-          if (!response.ok) throw new Error();
-          const observations = feedbackSchema.parse(await response.json());
-          if (controller.signal.aborted) return;
-          const { error: insertError } = await supabase.from('interview_results').upsert({
-            id: attempt.attemptId,
-            interview_id,
-            fullname: attempt.name,
-            completed_at: new Date().toISOString(),
-            conversation_transcript: observations,
-          }, { onConflict: 'id', ignoreDuplicates: true });
-          if (insertError) throw insertError;
-          outcome = 'saved';
-        } catch {
-          outcome = 'unsaved';
-        }
-      }
       if (controller.signal.aborted) return;
-      setInterviewInfo({ ...attempt, outcome });
+      setInterviewInfo({ ...attempt, outcome: 'ended' });
       router.replace(`/interview/${interview_id}/completed`);
     }
 
@@ -149,7 +114,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
           const { join } = await response.json();
           client = new Vapi(key, undefined, undefined, { audioSource: microphone });
           options = [join];
-        } else if (!offlineMode) {
+        } else {
           const response = await fetch(`/api/interview/${encodeURIComponent(interview_id)}`, {
             signal: controller.signal, cache: 'no-store',
           });
@@ -166,15 +131,11 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
           }
           if (controller.signal.aborted) return;
           client = new (await import('@vapi-ai/web')).default(key);
-        } else {
-          client = createMockVoice();
-          options = [{}];
         }
         if (controller.signal.aborted) return;
         session = createVoiceSession(client, {
-          duration: (offlineMode ? demoSeconds(attempt.interview) : liveVoiceTestSeconds) * 1000,
+          duration: liveVoiceTestSeconds * 1000,
           connect: liveWorkflow ? (join) => client.reconnect(join) : undefined,
-          finalTimeout: offlineMode ? 0 : undefined,
           onState(next, detail) {
             setState(next);
             if (next === 'active') setStartedAt(detail);
@@ -185,8 +146,8 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
           },
           onComplete: saveOutcome,
           onSpeech: setAssistantSpeaking,
-          onTranscript: offlineMode ? undefined : () => setTranscripts((count) => count + 1),
-          onMute: offlineMode ? undefined : setMuted,
+          onTranscript: () => setTranscripts((count) => count + 1),
+          onMute: setMuted,
         });
         voice.current = { client, session };
         dispatched.current = true;
@@ -222,7 +183,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
 
   const time = [Math.floor(elapsed / 3600), Math.floor(elapsed / 60) % 60, elapsed % 60]
     .map((part) => String(part).padStart(2, '0')).join(':');
-  const busy = ['connecting', 'stopping', 'ending', 'saving'].includes(state);
+  const busy = ['connecting', 'stopping', 'ending'].includes(state);
   function requestStart() {
     setState('connecting');
     setRetry((value) => value + 1);
@@ -231,7 +192,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
   return (
     <div className='p-10 md:p-20 lg:px-48 xl:px-56'>
       <h2 className='flex justify-between text-xl font-bold'>
-        {offlineMode ? 'Simulated Interview Session' : 'AI Interview Session'}
+        AI Interview Session
         <span className='flex items-center gap-2'><Timer />{time}</span>
       </h2>
       <div className='mt-5 grid grid-cols-1 gap-7 md:grid-cols-2'>
@@ -248,9 +209,7 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
         <Button size='icon' variant='secondary' disabled={state !== 'active'} aria-label={muted ? 'Unmute microphone' : 'Mute microphone'}
           onClick={() => {
             try {
-              const client = voice.current.client;
-              client.setMuted(!muted);
-              if (offlineMode) setMuted(!muted);
+              voice.current.client.setMuted(!muted);
             } catch {
               setError('Could not change microphone state.');
             }
@@ -260,20 +219,19 @@ export default function LegacyVoice({ liveTest, liveWorkflow }) {
         <AlertConfirmation stopInterview={() => voice.current?.session.stop()}>
           <Button size='icon' variant='destructive' disabled={state !== 'active'} aria-label='End interview'><Phone /></Button>
         </AlertConfirmation>
-        {!offlineMode && state === 'ready' && liveReady &&
+        {state === 'ready' && liveReady &&
           <Button onClick={requestStart}>Start two-minute voice test</Button>}
-        {state === 'failed' && (offlineMode || !dispatched.current) &&
+        {state === 'failed' && !dispatched.current &&
           <Button variant='outline' onClick={requestStart}>Retry call</Button>}
       </div>
       <p className='mt-5 text-center text-sm' role='status'>
         {busy && <Loader2Icon className='mr-2 inline animate-spin' />}
-        {state === 'active' ? 'Interview in progress…' : state === 'connecting' ? 'Connecting…' :
-          state === 'saving' ? 'Saving demo observations…' : busy ? 'Ending interview…' : ''}
+        {state === 'active' ? 'Interview in progress…' : state === 'connecting' ? 'Connecting…' : busy ? 'Ending interview…' : ''}
       </p>
-      {!offlineMode && !liveReady && <p className='mt-3 text-center text-sm'>
+      {!liveReady && <p className='mt-3 text-center text-sm'>
         {liveWorkflow ? 'A fresh call is unavailable for this attempt.' : 'The live voice test is not enabled or configured.'}
       </p>}
-      {!offlineMode && state === 'active' && <p className='mt-2 text-center text-sm'>Final transcript events received: {transcripts}</p>}
+      {state === 'active' && <p className='mt-2 text-center text-sm'>Final transcript events received: {transcripts}</p>}
       {error && <p className='text-center text-sm text-red-700' role='alert'>{error}</p>}
     </div>
   );

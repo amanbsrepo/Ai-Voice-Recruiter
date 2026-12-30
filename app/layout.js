@@ -14,7 +14,7 @@ export default function RootLayout({ children }) {
       <body className="antialiased">
         {publicDemo && (
           <p className="fixed inset-x-0 bottom-0 z-50 border-t bg-blue-50 p-2 text-center text-sm">
-            Demo with sample data. Questions and the voice call are simulated, and nothing is sent to an AI provider.
+            Demo mode. No AI provider is used, and your interviews and reports are saved only in this browser.
           </p>
         )}
         <Provider>
