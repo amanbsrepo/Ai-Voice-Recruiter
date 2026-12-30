@@ -1,0 +1,35 @@
+# Database isolation
+
+## Isolated local setup and verification
+
+Use synthetic applicants and recruiter accounts. Keep the test stack in a new temporary directory, separate from any linked Supabase project or configured PostgreSQL server.
+
+- `npm test` runs the existing Phase 1A suite and the publication contract tests.
+- `bash tests/postgres/run.sh` creates a fresh PostgreSQL cluster with a private Unix-domain socket and TCP disabled. The script strips inherited libpq configuration, runs the legacy and fresh migrations, and stops and deletes the cluster on exit. It exercises real PostgreSQL roles and RLS with a minimal local Auth schema fixture.
+- For Auth and PostgREST integration, initialize an unlinked Supabase CLI project in a fresh directory. Copy this repo's three migrations into its `supabase/migrations/`. Use separate local ports and a Docker network with the published-port bind default set to loopback. Start with Auth, Postgres, the gateway, and PostgREST. Leave Storage, Studio, and other optional services off. Use the CLI's local email confirmation setting for synthetic signup. Confirm published ports bind to loopback before running tests.
+- Start the Next development server on loopback with offline mode unset, pointing `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to that stack. Set `PHASE1B_APP_URL`, `PHASE1B_SUPABASE_URL`, and `PHASE1B_SUPABASE_ANON_KEY` in the test process, then run `node tests/supabase-http.mjs`. Use only the local project's public client key. The script rejects non-loopback URLs. It creates synthetic logins and verifies the HTTP authorization and invitation flow. It makes no LLM, Vapi, mail, or Google requests. Stop the temporary stack and remove its synthetic data after testing.
+
+The offline Next workflow continues to use browser-local mock data. Those tests cover UI behavior and do not establish database isolation.
+
+## Migration order and legacy ownership
+
+1. `20261222000100_base_and_lockdown.sql` creates any missing Phase 1A tables, revokes broad table and column grants, drops legacy policies on the application tables, and denies access while ownership is being established. The migration also removes public-schema auto-grants for future objects created by the migration role. Future functions created by that role require an explicit execution grant.
+2. On a legacy database, stage a mapping from interview UUID to Auth user UUID in `recruiter_private.legacy_interview_owners` **after** the lockdown and **before** the second migration. Only a database operator with independent ownership evidence may stage a mapping. Resolve duplicates explicitly. The mapping table rejects conflicting rows for the same interview. Leave ownership blank when evidence is missing, disputed, or points to an unconfirmed account. Application-supplied email columns are excluded from the decision.
+3. `20261222000200_recruiter_isolation.sql` backfills approved ownership and enables access for confirmed, non-anonymous accounts. Rows with no trusted mapping remain quarantined by RLS. Their child records remain inaccessible. Profiles are initialized from verified Auth data. Legacy profiles and shortlists remain private. The original-interview foreign key checks new relationships while existing orphans await review and later validation.
+4. `20261222000300_candidate_invitations.sql` adds scoped invitations, metadata policies, and narrowly granted RPCs. Issue new invitations from the recruiter UI. Old interview UUID links grant no access.
+
+Fresh installations apply all migrations in order without a backfill. The legacy `supabase/schema.sql` file is an empty pointer to the migration source of record. Keep an audited owner mapping and review quarantined rows before any rollout. Applying the lockdown and deploying the updated app needs a coordinated maintenance window. Rolling back app code alone leaves the old workflow incompatible with tightened permissions. Use forward fixes or restore a separately governed backup. Never restore permissive grants to reopen the legacy workflow. Already disclosed links and copied data cannot be recalled by rollback.
+
+## Recruiter and candidate authorization
+
+A recruiter is a confirmed, non-anonymous Supabase Auth account. Accounts may manage their own records. There is no organization-wide administrator or shared recruiter role in this phase. Next verifies Auth sessions on protected pages and APIs. The same recruiter's JWT performs database operations under RLS, and database defaults and policies derive ownership from Auth UUIDs. User-controlled email and UUIDs do not grant ownership. Direct updates to published interview plans, result writes, and access to legacy CV locations are outside the granted interface.
+
+A candidate invitation contains a random capability in the URL fragment. The candidate page removes the fragment from browser history and asks before exchanging the token. The recruiter sees the raw invitation once, for manual sharing. The database stores only its hash. Invitations expire after 30 days and are bound to one interview. The first redemption atomically consumes the invite and creates a separate opaque browser session, stored hashed in the database. The app puts the session inside an HTTP-only cookie scoped to that interview API. It expires within 24 hours and never outlives its invite. An invite can be revoked before or after redemption. Revocation or interview deletion blocks subsequent reads and new calls. Existing live calls are outside this revocation check. Reopening a used link in the same browser can reuse its still-valid cookie without minting another session. A lost link or failed exchange without a usable session requires reissue. The capability establishes possession, with real-world candidate identity outside its scope.
+
+The candidate gets only the interview identifier, title, duration, and bounded question text. The anonymous RPC never grants table reads. Keep request and response bodies and cookies out of logs and analytics at the Next, gateway, and database layers. The candidate URL fragment stays outside normal HTTP request paths. Use HTTPS in deployed environments.
+
+## Documents and future agent state
+
+Candidate CV downloads stay disabled. Legacy profile paths provide insufficient evidence of candidate-to-interview ownership. A later change needs a private object bucket, a verified document-to-attempt relationship, and negative authorization tests. Live observation submission, email, and second-round mutations remain disabled.
+
+For future workflow state, introduce a durable `interview_attempts` UUID linked to the interview and authorized invitation, with an explicit lifecycle and a unique provider call reference. Attach immutable transcript-turn IDs to that attempt and verify transcript completeness before producing observations. Map an agent thread ID to that attempt and keep PostgreSQL graph checkpoints in a private schema with a retention policy. Persist human approval records with the action, actor, timestamp, and scope before enabling round changes or delivery. These are design prerequisites for the next phases.
