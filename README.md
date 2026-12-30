@@ -3,14 +3,12 @@
 [![Verify](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml/badge.svg)](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml)
 
 > [!IMPORTANT]
-> **The live site opens as a demo.** Choose **Sign in as demo recruiter**. No account or API key is needed. You can:
+> The live site opens with two choices:
 >
-> - match your own resume against a job description
-> - create an interview, answer its questions by typing or speaking, and read a report that quotes your answers
+> - **Sign in as demo recruiter** needs no account or API key. You can match your own resume against a job description, create an interview, answer it by typing or speaking, and read a report that quotes your answers. The demo writes its questions from templates and does not call an AI model.
+> - **Login with Google** is the full version, with AI-written questions and saved interviews. It runs on my API keys, so sign-in is limited to approved accounts.
 >
-> The demo writes its questions from templates and does not call an AI model.
->
-> **Login with Google** opens the full version. It runs on my API keys, so sign-in is limited to approved accounts. To use AI-written questions and the AI voice call yourself, clone this repository, add your own API keys, and follow [Run the full version](#run-the-full-version).
+> **To use the full version yourself, including the AI voice call, clone this repository and add your own API keys.** [Run the full version](#run-the-full-version) lists each key and where to get it.
 
 An interview platform for recruiters. It plans questions from a job description and an optional resume, runs a voice interview, and drafts a report in which every observation points to something the candidate said.
 
@@ -97,7 +95,7 @@ Open http://localhost:3000/auth and choose **Sign in as demo recruiter**. Then:
 2. Open the interview link in the same browser and answer each question by typing or speaking.
 3. Finish the interview, choose **Open the report**, then **View Report**.
 
-Demo data stays in your browser. Demo mode turns itself off when a Supabase URL is configured, so it cannot bypass sign-in on a real deployment.
+Demo data stays in your browser. A demo visitor cannot reach the interviews of a signed-in recruiter.
 
 ## Run the full version
 
@@ -114,7 +112,7 @@ Clone the repository, copy `.env.example` to `.env.local`, and fill in these val
 
 1. Apply the files in `supabase/migrations` in order. The [database guide](docs/database-security.md) explains how.
 2. Turn on Google under **Authentication → Providers** in Supabase, with your own Google OAuth client.
-3. Leave `NEXT_PUBLIC_DEMO_MODE=false`, run `npm run dev`, and sign in with Google.
+3. Run `npm run dev` and sign in with Google. Set `NEXT_PUBLIC_DEMO_MODE=true` to offer the demo on the same page.
 4. For a voice call without a report, follow the [Vapi guide](docs/vapi-setup.md) and set `VOICE_STAGE4_LIVE_TEST=true`.
 5. For a voice call with a report, follow the [live voice guide](docs/live-voice-workflow.md). It lists the extra `VOICE_STAGE5_*` settings. Set `stagingRef` in `lib/voice/liveConfig.js` to your own Supabase project first.
 
@@ -122,10 +120,7 @@ Vapi charges for calls. Two test calls of about two minutes and 90 seconds cost 
 
 ### Deploy
 
-Use two deployments of this repository, so the open demo never shares a site with real data.
-
-- **Full version:** set the Supabase and OpenRouter values, and `RECRUITER_EMAILS`. Add the site's `/auth` address to the redirect URLs in Supabase.
-- **Demo:** set `NEXT_PUBLIC_DEMO_MODE=true` and `NEXT_PUBLIC_FULL_APP_URL` to the address of the full version. Leave the Supabase values empty.
+Deploy the repository to a Next.js host such as Vercel with the Supabase and OpenRouter values. Set `NEXT_PUBLIC_DEMO_MODE=true` to offer the demo, and `RECRUITER_EMAILS` to limit Google sign-in. In Supabase, add the site's `/auth` address to the redirect URLs.
 
 ## Tests
 
@@ -155,7 +150,7 @@ Topic coverage fell because the stricter checks now reject two unsafe plans comp
 
 ## Limits
 
-- Real voice calls work only in local development, against one approved staging project. The hosted demo uses typed or spoken answers instead of a call.
+- Real voice calls work only in local development, against one approved staging project. On the live site, the demo uses typed or spoken answers instead of a call.
 - The evaluation does not measure live model quality, speech recognition, or fairness across groups.
 - The resume match knows about 100 common skills. It does not judge years of experience or how well someone knows a skill.
 - Masking of personal details uses rules and can miss some cases.
