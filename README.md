@@ -1,133 +1,142 @@
 # AI Voice Recruiter
 
-**Live demo:** https://ai-voice-recruiter-dk56.vercel.app/
+[![Verify](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml/badge.svg)](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml)
 
-AI-driven interviews without the hassle. Recruiters create an interview from a job description (or from a candidate's resume), share a link, and the candidate takes a **live voice interview** with an AI recruiter. The AI then scores the candidate and shortlists the good ones.
+An interview platform for recruiters. It plans questions from a job description and an optional resume, runs a voice interview, and drafts a report in which every observation points to something the candidate said.
 
-![Dashboard](screenshots/dashboard.png)
+The AI does not score candidates or decide who gets hired. It drafts, and the recruiter approves.
+
+## The problem
+
+First-round interviews take a lot of recruiter time. Many AI screening tools answer that with a score nobody can check. This project takes a different approach:
+
+- Each question is tied to a line in the job description.
+- Resume findings show the exact resume text beside the job requirement.
+- Each report observation quotes the candidate's own turn in the transcript.
+- A draft that cannot be backed by a quote is rejected.
 
 ## Features
 
-- **Google login** (Supabase Auth)
-- **Create AI interviews**: job position + description + duration + interview type -> AI generates the questions
-- **Shareable interview link**: copy, open, or share via Email / WhatsApp
-- **Live voice interview** with an AI recruiter (Vapi), with timer and mute control
-- **Resume Match**: upload a resume (PDF / DOCX / TXT) and a job description -> match %, matched / missing skills, strengths and gaps
-- **Interview according to resume**: personalised questions from the candidate's real projects and the missing skills
-- **AI feedback** after every interview (ratings, summary, recommendation) saved to the database
-- **Auto shortlisting** with an email to the candidate, and **second-round interviews**
-- Recruiter dashboard: all interviews, candidate count, candidate feedback
+- **Question planning.** Choose experience level, difficulty, duration, interview type, and question count, then edit every question before publishing.
+- **Resume review.** Upload a PDF, DOCX, or TXT file and see the matching excerpts.
+- **Candidate invitations.** Each link is single-use and expires.
+- **Voice interview.** Vapi runs the call. The server controls the current question and allows limited follow-ups.
+- **Recruiter approval.** Approve a draft, choose different evidence, or discard it.
+- **Private data per recruiter.** PostgreSQL row-level security keeps recruiters apart.
+
+| Plan questions | Review resume evidence |
+| --- | --- |
+| ![Editable interview questions](screenshots/questions.jpg) | ![Resume text beside the job requirement](screenshots/resume-evidence.jpg) |
+
+| Take the interview | Read the report |
+| --- | --- |
+| ![Simulated interview session](screenshots/interview.jpg) | ![Observation with a transcript quote](screenshots/report.jpg) |
+
+The screenshots show the demo, which uses sample data and a simulated call.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Job description and resume] --> S[LangGraph supervisor]
+    S --> J[Job worker]
+    S --> R[Resume worker]
+    J --> P[Question planner]
+    R --> P
+    P --> E[Recruiter edits and publishes]
+    E --> V[Voice interview]
+    V --> O[Observation worker]
+    O --> C[Quote check]
+    C --> H{Recruiter review}
+    H -->|approve| F[Published report]
+    H -->|revise| O
+```
+
+1. The supervisor is plain code, so routing costs no model calls. The job and resume workers can run in parallel.
+2. Every model reply is checked against a Zod schema and the source text. An invalid reply gets one retry, then a clear error.
+3. In tool mode, the planner can look up job and resume excerpts through native tool calls, within a fixed budget.
+4. Voice callbacks are signed with HMAC. Repeated callbacks do not create duplicate records.
+5. The report graph pauses at a LangGraph interrupt. Its state is saved in PostgreSQL, so a review can continue after a server restart.
 
 ## Tech stack
 
-| Area | Tools |
+| Part | Tools |
 | --- | --- |
-| App | Next.js 15, React, Tailwind CSS, shadcn/ui |
-| Database + Auth | Supabase (PostgreSQL, Google OAuth) |
-| Voice | Vapi (`@vapi-ai/web`) |
-| LLM | OpenRouter (OpenAI SDK) |
-| Email | Nodemailer |
-| Resume parsing | `unpdf` (PDF), built-in DOCX reader |
+| Web app | Next.js 15, React 19, Tailwind CSS, Radix UI |
+| Agents | LangGraph.js, LangChain.js, Zod |
+| Models | OpenRouter, with a free Nemotron model for question planning |
+| Voice | Vapi Web SDK |
+| Data and sign-in | Supabase Auth, PostgreSQL with row-level security |
+| Testing | Node test runner, ESLint, GitHub Actions |
 
-## Screenshots
+## Run it locally
 
-| Create interview | Generated questions |
-| --- | --- |
-| ![Create interview](screenshots/create_interview.png) | 
-
-| Interview link | Resume match |
-| --- | --- |
-| ![Interview link](screenshots/join_interview.png) | ![Resume match](screenshots/resume_match.png) |
-
-| Match result | Live voice interview |
-| --- | --- |
-| ![Match result](screenshots/match_result.png) | ![Interview](screenshots/interview_session.png) |
-
-## Getting started
-
-### 1. Install
+You need Node.js 22.14 or newer. The demo needs no API keys.
 
 ```bash
-git clone https://github.com/amanbsrepo/Ai-Voice-Recruiter
+git clone https://github.com/amanbsrepo/Ai-Voice-Recruiter.git
 cd Ai-Voice-Recruiter
-npm install
+npm ci
+NEXT_PUBLIC_DEMO_MODE=true npm run dev
 ```
 
-### 2. Environment variables
+Open http://localhost:3000/auth and choose **Sign in as demo recruiter**. Then:
 
-Create a `.env` file in the project root:
+1. Create an interview and edit the questions.
+2. Open the interview link in the same browser and join the simulated call.
+3. End the call, then open **Scheduled-Interview → View Details → View Report**.
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-NEXT_PUBLIC_VAPI_PUBLIC_KEY=
-OPENROUTER_API_KEY=
-NEXT_PUBLIC_HOST_URL=http://localhost:3000
-```
+Demo data stays in your browser. Demo mode turns itself off when a Supabase URL is configured, so it cannot bypass sign-in on a real deployment.
 
-Optional: `OPENROUTER_MODEL` to choose another model (default is `openrouter/free`).
-Email settings are described in `EMAIL_SETUP.md`.
+### Use real services
 
-> Never commit `.env`. It is already listed in `.gitignore`.
+Copy `.env.example` to `.env.local`, add your Supabase and OpenRouter values, and apply the files in `supabase/migrations` in order. The [database guide](docs/database-security.md) explains the setup. Real voice calls need the extra steps in the [live voice guide](docs/live-voice-workflow.md).
 
-### 3. Create the database tables
-
-1. Supabase Dashboard -> **SQL Editor** -> **New query**
-2. Paste everything from [`supabase/schema.sql`](supabase/schema.sql) and press **Run**
-
-This creates `interviews`, `interview_results`, `interview-feedback`, `Recommended People` and `Users`, adds access policies and reloads the API schema cache. It is safe to run more than once. It also fixes `PGRST205: Could not find the table 'public.interviews'`.
-
-### 4. Enable Google login
-
-1. Google Cloud Console -> **APIs & Services -> Credentials -> Create OAuth client ID** (Web application)
-2. Add this redirect URI: `https://<your-project-ref>.supabase.co/auth/v1/callback`
-3. Supabase -> **Authentication -> Providers -> Google** -> enable it and paste the Client ID and Client Secret
-4. Supabase -> **Authentication -> URL Configuration**: Site URL `http://localhost:3000`, Redirect URL `http://localhost:3000/**`
-
-### 5. Run
+## Tests
 
 ```bash
-npm run dev
+npm test
+npm run lint
+bash tests/postgres/run.sh
+npm run eval:phase9 -- --format markdown
 ```
 
-Open http://localhost:3000
+GitHub Actions runs these checks, builds the demo, and tests its pages and API. The database tests need a local PostgreSQL installation. They cover recruiter isolation, invitations, voice attempts, checkpoints, and review recovery.
 
-## How it works
+## Results
 
-| Page | What it does |
-| --- | --- |
-| `/` and `/dashboard` | Home: create interview, Resume Match, previous interviews |
-| `/dashboard/create-interview` | Job details -> AI questions -> interview link |
-| `/resume-match` | Resume + job description -> match score -> create interview from the resume |
-| `/all-interview`, `/scheduled-interview` | All interviews and candidate results |
-| `/interview/<id>` | Candidate opens the link, enters details and takes the voice interview |
+The evaluation has 34 made-up cases with fixed model replies, some of them deliberately wrong. It measures whether the workflow catches bad output.
 
-### Resume Match flow
+| Check | First version | Current |
+| --- | ---: | ---: |
+| Unsupported observations that reached the report | 3 of 3 | 0 of 3 |
+| Unsupported resume claims accepted | 1 of 2 | 0 of 2 |
+| Personal details that reached a prompt | 4 of 4 | 0 of 4 |
+| Quotes that match the transcript | 6 of 6 | 6 of 6 |
+| Job requirements found | 12 of 14 | 12 of 14 |
+| Expected topics covered by questions | 8 of 9 | 5 of 9 |
 
-1. Upload a PDF / DOCX / TXT resume (or paste the text) and the job description.
-2. The AI returns a match score, matched / missing skills, strengths and gaps.
-3. Click **Create interview according to resume**, choose duration and type.
-4. Questions are generated from the candidate's real projects and the missing skills.
-5. Share the interview link; the candidate takes the interview and the AI scores it.
+Topic coverage fell because the stricter checks now reject two unsafe plans completely. These numbers describe the safety checks, not the accuracy of a live model. The [full results](docs/interview-settings-and-results.md) list every metric.
+
+## Limits
+
+- Real voice calls work only in local development, against one approved staging project. A hosted site runs the simulated call.
+- The evaluation does not measure live model quality, speech recognition, or fairness across groups.
+- Masking of personal details uses rules and can miss some cases.
+- Scanned PDFs without text are not supported. Files are limited to 5 MB and 25 pages.
+- Emails are drafted, not sent.
 
 ## Project structure
 
+```text
+app/            pages and API routes
+lib/agents/     LangGraph workflows, tools, and checkpoints
+lib/ai/         prompts, chains, and output checks
+lib/voice/      call protocol, callbacks, and voice tools
+supabase/       database migrations and policies
+evaluations/    test cases, metrics, and recorded results
+tests/          unit, database, and HTTP tests
+docs/           detailed guides
 ```
-app/
-  (main)/            recruiter pages (dashboard, resume-match, all/scheduled interviews)
-  interview/         candidate pages (join + live voice interview)
-  api/               ai-model, ai-feedback, resume-extract, resume-match, send-email, ...
-lib/                 AI helper, resume text extraction, utilities
-services/            constants, prompts, Supabase client
-supabase/schema.sql  database schema
-```
-## Deployment
 
-Deployed on Vercel. Set the same environment variables in Vercel (Project -> Settings -> Environment Variables), set `NEXT_PUBLIC_HOST_URL` to the live URL, and add the live URL in Supabase -> Authentication -> URL Configuration.
-
-## Notes
-
-- The interview link uses `NEXT_PUBLIC_HOST_URL`. For candidates on other devices, deploy the app (https) and set it to your live URL. The microphone needs `localhost` or https.
-- The database policies in `schema.sql` are meant for development / demo. Tighten them before a public launch.
-- Billing, Settings and Phone Screening are not implemented yet.
+More detail is in the [documentation index](docs/README.md).
