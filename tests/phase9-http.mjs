@@ -1,3 +1,4 @@
+import { reviewResume } from '../lib/agents/preparation.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -44,7 +45,9 @@ const resume = 'I verified queue monitoring alerts with a synthetic load fixture
 const file = new FormData();
 file.append('file',new Blob([resume]),'synthetic.txt');
 assert.equal((await (await call('/api/resume-extract',200,{ token,body:file })).json()).text,resume);
-const { evidence } = await (await call('/api/resume-match',200,{ token,body:{ jobPosition:input.jobPosition,jobDescription:input.jobDescription,resumeText:resume } })).json();
+const match = await (await call('/api/resume-match',200,{ token,body:{ jobPosition:input.jobPosition,jobDescription:input.jobDescription,resumeText:resume } })).json();
+assert.deepEqual(Object.keys(match).sort(),['matched','missing','score']);
+const { value: { evidence } } = await reviewResume({ jobPosition:input.jobPosition,jobDescription:input.jobDescription,resumeText:resume },{ scope:{ kind:'offline' } });
 assert.equal(evidence.length,1);
 const { interviewQuestions: questions } = await (await call('/api/ai-model',200,{
   token,body:{ ...input,resume,resumeEvidence:evidence },

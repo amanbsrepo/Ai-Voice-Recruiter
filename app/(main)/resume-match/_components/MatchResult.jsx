@@ -1,11 +1,31 @@
 'use client';
 
 import { useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { InterviewType } from '@/services/Constants';
 import { defaultInterviewSettings, settingsIssue } from '@/lib/interviewSettings';
 import InterviewSettings from '../../dashboard/create-interview/_components/InterviewSettings';
 import { interviewDurations } from '@/lib/contracts';
+
+function SkillList({ title, skills, empty, found = false }) {
+  const Icon = found ? Check : X;
+  return (
+    <section className='rounded-xl bg-white p-5'>
+      <h3 className='font-bold'>{title} ({skills.length})</h3>
+      {skills.length ? (
+        <ul className='mt-3 space-y-2 text-sm'>
+          {skills.map((name) => (
+            <li key={name} className='flex items-center gap-2'>
+              <Icon className={`size-4 shrink-0 ${found ? 'text-green-700' : 'text-red-600'}`} />{name}
+            </li>
+          ))}
+        </ul>
+      ) : <p className='mt-3 text-sm text-gray-600'>{empty}</p>}
+    </section>
+  );
+}
 
 export default function MatchResult({ result, jobPosition, onCreateInterview, onStartOver }) {
   const [showSetup, setShowSetup] = useState(false);
@@ -16,25 +36,24 @@ export default function MatchResult({ result, jobPosition, onCreateInterview, on
   return (
     <div className='flex flex-col gap-5'>
       <section className='rounded-xl bg-white p-5'>
-        <h2 className='text-lg font-bold'>Resume evidence{jobPosition ? ` for ${jobPosition}` : ''}</h2>
-        <p className='mt-2 text-sm text-gray-700'>{result.summary}</p>
-        {result.evidence.length ? (
-          <ul className='mt-4 space-y-3'>
-            {result.evidence.map(({ requirement, quote, source }, index) => (
-              <li key={index} className='rounded-xl border p-3'>
-                <strong>{requirement}</strong>
-                <blockquote className='text-sm text-gray-600'>{quote}</blockquote>
-                {source && <p className='text-xs text-gray-500'>Resume excerpt {source.id}</p>}
-              </li>
-            ))}
-          </ul>
-        ) : <p className='mt-3 text-sm'>No resume excerpts were identified.</p>}
+        <h2 className='text-lg font-bold'>Resume match{jobPosition ? ` for ${jobPosition}` : ''}</h2>
+        {result.score === null ? (
+          <p className='mt-3 text-sm'>No known skills were found in this job description. Go back and add the skills the role needs.</p>
+        ) : (
+          <>
+            <p className='mt-3 text-5xl font-bold text-primary'>{result.score}%</p>
+            <p className='mt-1 text-sm text-gray-600'>
+              The resume shows {result.matched.length} of the {result.matched.length + result.missing.length} skills in the job description.
+            </p>
+            <Progress value={result.score} aria-label='Resume match' className='mt-4' />
+          </>
+        )}
       </section>
-      {result.topicsToVerify.length > 0 && (
-        <section className='rounded-xl bg-white p-5'>
-          <h2 className='font-bold'>Topics to clarify</h2>
-          <ul className='ml-5 list-disc text-sm'>{result.topicsToVerify.map((topic, index) => <li key={index}>{topic}</li>)}</ul>
-        </section>
+      {result.score !== null && (
+        <div className='grid gap-5 md:grid-cols-2'>
+          <SkillList title='In the resume' skills={result.matched} empty='None of the listed skills were found.' found />
+          <SkillList title='Not in the resume' skills={result.missing} empty='Every listed skill was found.' />
+        </div>
       )}
       <section className='rounded-xl bg-white p-5'>
         <div className='flex flex-wrap items-center justify-between gap-4'>

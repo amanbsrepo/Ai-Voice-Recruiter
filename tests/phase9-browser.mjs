@@ -152,7 +152,7 @@ try {
     input.files = files.files;
     input.dispatchEvent(new Event('change',{ bubbles:true }));
   })()`);
-  await see('Resume ready for preparation');
+  await see('synthetic.txt');
   await click('Technical');
   await click('Project-Based');
   await click('Generate Question');

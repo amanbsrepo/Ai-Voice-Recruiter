@@ -15,6 +15,7 @@ export default function CreateInterview() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({ jobPosition: '', jobDescription: '', duration: '', type: [], settings: defaultInterviewSettings });
+  const [resumeName, setResumeName] = useState('');
   const [published, setPublished] = useState(null);
 
   function goToNext() {
@@ -35,7 +36,7 @@ export default function CreateInterview() {
         <h2 className='text-2xl font-bold'>Create New Interview</h2>
       </div>
       <Progress value={step * 100 / 3} className='my-5' />
-      {step === 1 && <FormContainer formData={formData} goToNext={goToNext}
+      {step === 1 && <FormContainer formData={formData} resumeName={resumeName} onResumeName={setResumeName} goToNext={goToNext}
         onHandleInputChange={(field, value) => setFormData((current) => ({ ...current, [field]: value }))} />}
       {step === 2 && <QuestionList formData={formData} onCreateLink={(interview_id, questionCount) => {
         setPublished({ interview_id, questionCount });

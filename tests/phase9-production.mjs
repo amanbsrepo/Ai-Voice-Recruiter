@@ -24,7 +24,7 @@ async function request(path,status,body) {
 }
 await request('/api/ai-model',503,{ jobPosition:'Synthetic test engineer',jobDescription:'Verify queue alerts.',
   duration:'5 Min',type:['Technical'] });
-await request('/api/resume-match',503,{ jobPosition:'Synthetic test engineer',jobDescription:'Verify synthetic queue alerts.',
+await request('/api/resume-match',200,{ jobPosition:'Synthetic test engineer',jobDescription:'Verify synthetic queue alerts.',
   resumeText:'Synthetic resume. I verified queue alerts during a classroom project and reported the outcome to reviewers.' });
 await request('/api/send-email',403,{ to:'candidate@example.test',subject:'Synthetic',body:'Synthetic' });
 await request('/api/voice/vapi',404,{});

@@ -11,7 +11,7 @@ import MatchResult from "./_components/MatchResult";
 import QuestionList from "../dashboard/create-interview/_components/QuestionList";
 import InterviewLink from "../dashboard/create-interview/_components/InterviewLink";
 
-const EMPTY_FORM = { jobPosition: "", jobDescription: "", resumeText: "" };
+const EMPTY_FORM = { jobPosition: "", jobDescription: "", resumeText: "", resumeName: "" };
 
 function ResumeMatch() {
   const router = useRouter();
@@ -36,7 +36,7 @@ function ResumeMatch() {
       setResult(res.data);
       setStep(2);
     } catch (e) {
-      toast.error(e?.response?.data?.error || "Could not analyse the resume. Please try again.");
+      toast.error(e?.response?.data?.error || "Could not match the resume. Please try again.");
     } finally {
       setAnalysing(false);
     }
@@ -54,7 +54,6 @@ function ResumeMatch() {
       type,
       settings,
       resume: form.resumeText,
-      resumeEvidence: result.evidence,
     });
     setStep(3);
   };
@@ -90,14 +89,14 @@ function ResumeMatch() {
       {step === 1 && (
         <>
           <p className="text-gray-500 mb-4">
-            Upload a candidate&apos;s resume and the job description. We&apos;ll prepare job-related evidence and
-            can create an interview based on the resume.
+            Upload a candidate&apos;s resume and the job description. You&apos;ll see how much of the job
+            description the resume covers, and which skills are missing.
           </p>
           {analysing && (
             <div className="p-5 mb-4 bg-blue-50 rounded-xl border border-primary flex gap-5 items-center">
               <Loader2Icon className="animate-spin" />
               <div>
-                <h2 className="font-medium">Analysing resume</h2>
+                <h2 className="font-medium">Matching resume</h2>
                 <p className="text-primary">Comparing the resume with the job description...</p>
               </div>
             </div>

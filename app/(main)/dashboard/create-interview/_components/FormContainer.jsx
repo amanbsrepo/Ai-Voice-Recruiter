@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { resumeFileTypes, uploadResumeText } from '@/services/resumeUpload';
+import ResumeUpload from '@/components/ResumeUpload';
 import InterviewSettings from './InterviewSettings';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,25 +8,9 @@ import { interviewDurations } from '@/lib/contracts';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 
-export default function FormContainer({ formData, onHandleInputChange, goToNext }) {
+export default function FormContainer({ formData, resumeName, onResumeName, onHandleInputChange, goToNext }) {
   const types = formData.type;
   const [reading, setReading] = useState(false);
-  const [fileError, setFileError] = useState('');
-
-  async function upload(event) {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    setReading(true);
-    setFileError('');
-    try {
-      onHandleInputChange('resume', await uploadResumeText(file));
-    } catch (error) {
-      setFileError(error.response?.data?.error ?? (error.response ? 'Could not read the resume.' : error.message));
-    } finally {
-      setReading(false);
-    }
-  }
 
   return (
     <div className='rounded-xl bg-white p-5'>
@@ -48,18 +32,12 @@ export default function FormContainer({ formData, onHandleInputChange, goToNext 
           {interviewDurations.map((value) => <option key={value}>{value}</option>)}
         </select>
       </label>
-      <label className='mt-5 block text-sm font-medium'>
-        Resume (optional)
-        <Input className='mt-2' type='file' accept={resumeFileTypes} disabled={reading} onChange={upload} />
-      </label>
-      {reading && <p role='status' className='text-sm'>Reading resume…</p>}
-      {fileError && <p role='alert' className='text-sm text-red-700'>{fileError}</p>}
-      {formData.resume && (
-        <div className='mt-2 flex items-center gap-2 text-sm'>
-          <span>Resume ready for preparation</span>
-          <Button type='button' variant='outline' disabled={reading} onClick={() => onHandleInputChange('resume', undefined)}>Remove resume</Button>
-        </div>
-      )}
+      <div className='mt-5'>
+        <h2 className='text-sm font-medium'>Resume (optional)</h2>
+        <ResumeUpload fileName={resumeName} onReading={setReading}
+          onResume={(text, name) => { onHandleInputChange('resume', text); onResumeName(name); }}
+          onRemove={() => { onHandleInputChange('resume', undefined); onResumeName(''); }} />
+      </div>
       <InterviewSettings settings={formData.settings} duration={formData.duration}
         onChange={(settings) => onHandleInputChange('settings', settings)} />
       <fieldset className='mt-5 flex flex-wrap gap-3'>

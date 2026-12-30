@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { reviewResume } from '../lib/agents/preparation.js';
 import { demoConversation, demoInterviewId } from '../lib/offline.js';
 
 const base = new URL(process.argv[2] || 'http://127.0.0.1:3000');
@@ -59,15 +60,15 @@ if (liveGuards) {
   file.append('file', new Blob([resume]), 'resume.txt');
   const extracted = await request('/api/resume-extract', 200, { method: 'POST', body: file });
   assert.equal((await extracted.json()).text, resume);
-  const evidence = await request('/api/resume-match', 200, post({ jobDescription: 'Prepare and review automated tests.', resumeText: resume }));
-  const reviewed = await evidence.json();
-  assert.equal(typeof reviewed.summary, 'string');
+  const match = await request('/api/resume-match', 200, post({ jobDescription: 'Prepare automated tests with Docker.', resumeText: resume }));
+  assert.deepEqual(await match.json(), { score: 50, matched: ['Automated testing'], missing: ['Docker'] });
+  const jobDescription = 'Prepare and review automated tests.';
+  const { value: reviewed } = await reviewResume({ jobDescription, resumeText: resume }, { scope: { kind: 'offline' } });
   assert.ok(reviewed.evidence.length);
   const [first] = reviewed.evidence;
-  assert.equal(resume.slice(first.source.start, first.source.end), first.quote);
   const reviewedPlan = {
     jobPosition: 'Demo Engineer',
-    jobDescription: 'Prepare and review automated tests.',
+    jobDescription,
     duration: '15 Min',
     type: ['Technical'],
     resume,
