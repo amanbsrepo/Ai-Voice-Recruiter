@@ -5,9 +5,10 @@ import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import { createOpenRouterModel } from '../lib/ai.js';
 import { buildPrompt } from '../lib/ai/prompts.js';
+import { createLocalModel } from '../lib/ai/localModel.js';
 import { liveCheckpointOptions } from '../lib/agents/checkpointStorage.js';
 import { liveVoiceEnabled, stagingRef } from '../lib/voice/liveConfig.js';
-import { createBoundWebCall, processLiveVoiceEvent, verifyLiveWebhook } from '../lib/voice/live.js';
+import { createBoundWebCall, processLiveVoiceEvent, readFinishedCall, verifyLiveWebhook } from '../lib/voice/live.js';
 import { createVoiceSession } from '../lib/voiceSession.js';
 import { createRecoveryReadiness, freeRecoveryEndpoint } from '../lib/observationRecovery.js';
 
@@ -177,6 +178,13 @@ test('trusted call events discard partial and filtered evidence and persist only
     { role: 'assistant', text: 'Which timestamps did you compare?', ms: timestamp - 200 },
     { role: 'user', text: 'I compared the timestamps.', ms: timestamp - 100 },
   ] }]);
+  const spoken = { messages: [{ role: 'user', message: 'I compared the timestamps.', time: timestamp - 100 }] };
+  assert.deepEqual(await processLiveVoiceEvent(store, settings, { call: identity, type: 'end-of-call-report',
+    timestamp, artifact: spoken }), { status: 'waiting' });
+  assert.equal(events.length, 1);
+  await processLiveVoiceEvent(store, settings, { call: { ...identity, status: 'in-progress' }, type: 'end-of-call-report',
+    timestamp, endedAt: ended.endedAt, artifact: spoken });
+  assert.equal(events.length, 2);
   await assert.rejects(processLiveVoiceEvent(store, settings, { call: ended, type: 'end-of-call-report',
     timestamp, artifact: { messages: [{ role: 'user', message: 'Fixture', time: String(timestamp) }] },
   }), { status: 400 });
@@ -269,6 +277,46 @@ test('recovery preflight requires the free ZDR endpoint and coalesces rate-limit
   clock++;
   assert.deepEqual(await check(model), { status: 'ready' });
   assert.equal(probes, 2);
+});
+
+test('a call read right after it ends waits for the complete transcript', async () => {
+  const ended = 1_800_000_000_000;
+  const first = { ...identity, status: 'ended', endedAt: new Date(ended).toISOString(),
+    artifact: { messages: [{ role: 'user', message: 'First answer.', time: ended - 9000 }] } };
+  const full = { ...first, artifact: { messages: [...first.artifact.messages,
+    { role: 'user', message: 'Last answer.', time: ended - 3000 }] } };
+  const replies = [first, full];
+  const waits = [];
+  const options = { fetcher: async () => Response.json(replies.shift()), wait: async (ms) => { waits.push(ms); } };
+  const settled = await readFinishedCall(call, settings, { ...options, now: () => ended + 2000 });
+  assert.equal(settled.artifact.messages.length, 2);
+  assert.deepEqual(waits, [13_000]);
+  replies.push(full);
+  assert.equal((await readFinishedCall(call, settings, { ...options, now: () => ended + 60_000 })).artifact.messages.length, 2);
+  assert.equal(waits.length, 1);
+  replies.push({ ...identity, status: 'in-progress' });
+  assert.equal(await readFinishedCall(call, settings, { ...options, now: () => ended }), null);
+});
+
+test('the local observation model stays on this computer and reports safe failures', async () => {
+  const prompt = await buildPrompt('observations', { fewShot: false }).invoke({ source: '{}' });
+  let calls = 0;
+  const model = createLocalModel({ fetcher: async (url, options) => {
+    calls++;
+    assert.equal(new URL(url).hostname, '127.0.0.1');
+    assert.equal(JSON.parse(options.body).think, false);
+    return Response.json({ message: { content: '{"ready":true}' }, done_reason: 'stop' });
+  } });
+  assert.equal((await model.invoke(prompt)).content, '{"ready":true}');
+  const check = createRecoveryReadiness({ local: true, fetcher: () => assert.fail('No catalog request is needed.') });
+  assert.deepEqual(await check(model), { status: 'ready' });
+  assert.equal(calls, 2);
+  const stopped = createLocalModel({ fetcher: async () => { throw new Error('Private fixture detail.'); } });
+  await assert.rejects(stopped.invoke(prompt), (error) => {
+    assert.equal(error.kind, 'provider_unavailable');
+    assert.doesNotMatch(error.message, /Private fixture detail/);
+    return true;
+  });
 });
 
 test('installed Vapi SDK joins the bound room and reports confirmed microphone changes', async (t) => {

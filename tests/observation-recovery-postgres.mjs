@@ -3,6 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { RunnableLambda } from '@langchain/core/runnables';
 import pg from 'pg';
 import { AIError, freeLiveObservationModelId as modelId } from '../lib/ai.js';
+import { localObservationModelId } from '../lib/ai/localModel.js';
 import { createOfflineModel } from '../lib/ai/offlineModel.js';
 import { createCheckpointStorage } from '../lib/agents/checkpointStorage.js';
 import { runDurableObservation } from '../lib/agents/durableObservations.js';
@@ -138,6 +139,19 @@ try {
   assert.equal(blocked.status, 'cooldown');
   assert.ok(Date.parse(blocked.retryAt) - Date.now() > 75_000);
   assert.equal(await ledger(limited), 1);
+  const busy = await failedAttempt(new AIError('provider', { kind: 'provider_unavailable' }));
+  await admin.query(`update agent_checkpoint.checkpoints c
+    set checkpoint=jsonb_set(checkpoint,'{ts}',to_jsonb((clock_timestamp()-interval '1 minute')::text))
+    from agent_checkpoint.threads t where t.thread_id=c.thread_id and t.attempt_id=$1`, [busy.attempt]);
+  const moved = await request(busy);
+  assert.equal(moved.status, 'reserved');
+  const resume = (id) => queueObservationReview({ call: moved.call, claim: moved.claim }, moved.turns, {
+    storage, draft: { modelId: id, recruiterControlled: true, model: createOfflineModel('observations'),
+      recovery: { checkpointId: moved.checkpointId, legacy: moved.legacy } },
+  });
+  await assert.rejects(resume('openai/gpt-5.4-mini'), { code: 'invalid_checkpoint' });
+  assert.equal(await ledger(busy), 1);
+  assert.deepEqual(await resume(localObservationModelId), { status: 'pending', modelDispatches: 2 });
   const permanent = await failedAttempt(new AIError('invalid_output'));
   assert.equal((await request(permanent)).status, 'unavailable');
   assert.equal(await ledger(permanent), 1);
