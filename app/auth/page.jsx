@@ -74,7 +74,7 @@ function Login() {
             {pending ? "Connecting…" : "Login with Google"}
           </Button>
           {showDemo && googleReady && (
-            <p className="mt-2 text-center text-sm text-gray-600">AI writes the questions. Approved accounts only.</p>
+            <p className="mt-2 text-center text-sm text-gray-600">AI writes the questions and your interviews are saved.</p>
           )}
           {setupNote && (
             <p role="status" className="mt-3 max-w-[350px] text-center text-sm">

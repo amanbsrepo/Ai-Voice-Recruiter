@@ -6,7 +6,7 @@
 > The live site opens with two choices:
 >
 > - **Sign in as demo recruiter** needs no account or API key. You can match your own resume against a job description, create an interview, answer it by typing or speaking, and read a report that quotes your answers. The demo writes its questions from templates and does not call an AI model.
-> - **Login with Google** is the full version, with AI-written questions and saved interviews. It runs on my API keys, so sign-in is limited to approved accounts.
+> - **Login with Google** is the full version, with AI-written questions and saved interviews. Any Google account can sign in. It uses a free AI model with a shared request limit, so writing questions can pause when the site is busy. The AI voice call is not available on the live site.
 >
 > **To use the full version yourself, including the AI voice call, clone this repository and add your own API keys.** [Run the full version](#run-the-full-version) lists each key and where to get it.
 
