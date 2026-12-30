@@ -34,6 +34,11 @@ export default function AppProvider({ children }) {
           const response = await fetch('/api/recruiter/session', {
             method: 'POST', headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
           });
+          if (response.status === 403) {
+            const { error: reason } = await response.json();
+            if (current === version) setState({ user: null, loading: false, error: reason });
+            return;
+          }
           if (!response.ok) throw new Error();
           const result = await response.json();
           if (current === version) {
