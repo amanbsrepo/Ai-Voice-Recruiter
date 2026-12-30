@@ -3,7 +3,7 @@
 [![Verify](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml/badge.svg)](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml)
 
 > [!IMPORTANT]
-> The live site opens with two choices:
+> **Live site: https://ai-voice-recruiter-nine.vercel.app** opens with two choices:
 >
 > - **Sign in as demo recruiter** needs no account or API key. You can match your own resume against a job description, create an interview, answer it by typing or speaking, and read a report that quotes your answers. The demo writes its questions from templates and does not call an AI model.
 > - **Login with Google** is the full version, with AI-written questions and saved interviews. Any Google account can sign in. It uses a free AI model with a shared request limit, so writing questions can pause when the site is busy. The AI voice call is not available on the live site.
