@@ -1,6 +1,6 @@
 # Troubleshooting
 
-- **Dashboard asks for configuration.** Use the [offline development command](../README.md#run-it-locally) or configure an authorized isolated Supabase project. Offline data is tied to the current browser profile and origin.
+- **Dashboard asks for configuration.** Use the [offline development command](../README.md#run-the-demo-locally) or configure an authorized isolated Supabase project. Offline data is tied to the current browser profile and origin.
 - **Interview link returns not found or expired.** Ask the recruiter to issue a new single-use invitation. Old live UUID-only links are obsolete. Offline links created in a browser require the same profile and origin.
 - **Resume has little or no text.** Paste the resume text or provide a text-based PDF, DOCX, TXT, or Markdown file within the documented limits.
 - **Voice is unavailable or times out.** Use the mock flag for the synthetic workflow. An authorized live test must have a Vapi browser key and microphone permission.

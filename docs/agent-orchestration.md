@@ -64,7 +64,7 @@ NEXT_TELEMETRY_DISABLED=1 npm run build
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/phase3-metrics.mjs
 ```
 
-Use the [README offline command](../README.md#offline-development) and a demo recruiter to create a job-based interview or review a synthetic resume. Choose duration and type, generate the questions, edit them, and publish. The offline candidate session remains simulated. The [Phase 1B runbook](database-security.md) covers native PostgreSQL and isolated Supabase security tests.
+Use the [README offline command](../README.md#run-the-demo-locally) and a demo recruiter to create a job-based interview or review a synthetic resume. Choose duration and type, generate the questions, edit them, and publish. In the demo, the candidate types or speaks each answer instead of joining a call. The [Phase 1B runbook](database-security.md) covers native PostgreSQL and isolated Supabase security tests.
 
 ### Frozen fixture comparison
 

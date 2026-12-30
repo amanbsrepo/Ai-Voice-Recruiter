@@ -1,6 +1,6 @@
 # Configured interviews and synthetic verification
 
-Create an interview from the dashboard or from reviewed resume evidence. Choose a duration, one or more interview types, an experience level, a difficulty, a question count, and whether to allow adaptive follow-ups. The dashboard also accepts an optional resume upload. The resume review screen shows exact excerpts and separate topics to ask about.
+Create an interview from the dashboard or from reviewed resume evidence. Choose a duration, one or more interview types, an experience level, a difficulty, a question count, and whether to allow adaptive follow-ups. The dashboard also accepts an optional resume upload. The Resume Match screen shows the share of job skills found in the resume, and lists the found and missing skills. The interview planner extracts and checks its own resume excerpts.
 
 | Setting | Behavior |
 | --- | --- |

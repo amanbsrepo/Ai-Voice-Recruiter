@@ -2,37 +2,47 @@
 
 [![Verify](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml/badge.svg)](https://github.com/amanbsrepo/Ai-Voice-Recruiter/actions/workflows/verify.yml)
 
+> [!IMPORTANT]
+> **The live site opens as a demo.** Choose **Sign in as demo recruiter**. No account or API key is needed. You can:
+>
+> - match your own resume against a job description
+> - create an interview, answer its questions by typing or speaking, and read a report that quotes your answers
+>
+> The demo writes its questions from templates and does not call an AI model.
+>
+> **Login with Google** opens the full version. It runs on my API keys, so sign-in is limited to approved accounts. To use AI-written questions and the AI voice call yourself, clone this repository, add your own API keys, and follow [Run the full version](#run-the-full-version).
+
 An interview platform for recruiters. It plans questions from a job description and an optional resume, runs a voice interview, and drafts a report in which every observation points to something the candidate said.
 
-The AI does not score candidates or decide who gets hired. It drafts, and the recruiter approves.
+The AI does not decide who gets hired. It drafts questions and reports, and the recruiter approves them.
 
 ## The problem
 
 First-round interviews take a lot of recruiter time. Many AI screening tools answer that with a score nobody can check. This project takes a different approach:
 
 - Each question is tied to a line in the job description.
-- Resume findings show the exact resume text beside the job requirement.
+- The resume match lists every skill it counted, so the percentage can be checked.
 - Each report observation quotes the candidate's own turn in the transcript.
 - A draft that cannot be backed by a quote is rejected.
 
 ## Features
 
 - **Question planning.** Choose experience level, difficulty, duration, interview type, and question count, then edit every question before publishing.
-- **Resume review.** Upload a PDF, DOCX, or TXT file and see the matching excerpts.
+- **Resume match.** Upload a PDF, DOCX, or TXT file and see a match percentage, the job skills the resume shows, and the ones it does not.
 - **Candidate invitations.** Each link is single-use and expires.
 - **Voice interview.** Vapi runs the call. The server controls the current question and allows limited follow-ups.
 - **Recruiter approval.** Approve a draft, choose different evidence, or discard it.
 - **Private data per recruiter.** PostgreSQL row-level security keeps recruiters apart.
 
-| Plan questions | Review resume evidence |
+| Plan questions | Match a resume |
 | --- | --- |
-| ![Editable interview questions](screenshots/questions.jpg) | ![Resume text beside the job requirement](screenshots/resume-evidence.jpg) |
+| ![Editable interview questions](screenshots/questions.jpg) | ![Match percentage with found and missing skills](screenshots/resume-match.jpg) |
 
 | Take the interview | Read the report |
 | --- | --- |
-| ![Simulated interview session](screenshots/interview.jpg) | ![Observation with a transcript quote](screenshots/report.jpg) |
+| ![Answering an interview question by typing or speaking](screenshots/interview.jpg) | ![Observation with a transcript quote](screenshots/report.jpg) |
 
-The screenshots show the demo, which uses sample data and a simulated call.
+The screenshots show the demo with sample data.
 
 ## Architecture
 
@@ -56,7 +66,8 @@ flowchart TD
 2. Every model reply is checked against a Zod schema and the source text. An invalid reply gets one retry, then a clear error.
 3. In tool mode, the planner can look up job and resume excerpts through native tool calls, within a fixed budget.
 4. Voice callbacks are signed with HMAC. Repeated callbacks do not create duplicate records.
-5. The report graph pauses at a LangGraph interrupt. Its state is saved in PostgreSQL, so a review can continue after a server restart.
+5. The resume match is plain code. It looks for each skill named in the job description, including common alternative names, and gives every skill equal weight.
+6. The report graph pauses at a LangGraph interrupt. Its state is saved in PostgreSQL, so a review can continue after a server restart.
 
 ## Tech stack
 
@@ -69,7 +80,7 @@ flowchart TD
 | Data and sign-in | Supabase Auth, PostgreSQL with row-level security |
 | Testing | Node test runner, ESLint, GitHub Actions |
 
-## Run it locally
+## Run the demo locally
 
 You need Node.js 22.14 or newer. The demo needs no API keys.
 
@@ -83,14 +94,38 @@ NEXT_PUBLIC_DEMO_MODE=true npm run dev
 Open http://localhost:3000/auth and choose **Sign in as demo recruiter**. Then:
 
 1. Create an interview and edit the questions.
-2. Open the interview link in the same browser and join the simulated call.
-3. End the call, then open **Scheduled-Interview → View Details → View Report**.
+2. Open the interview link in the same browser and answer each question by typing or speaking.
+3. Finish the interview, choose **Open the report**, then **View Report**.
 
 Demo data stays in your browser. Demo mode turns itself off when a Supabase URL is configured, so it cannot bypass sign-in on a real deployment.
 
-### Use real services
+## Run the full version
 
-Copy `.env.example` to `.env.local`, add your Supabase and OpenRouter values, and apply the files in `supabase/migrations` in order. The [database guide](docs/database-security.md) explains the setup. Real voice calls need the extra steps in the [live voice guide](docs/live-voice-workflow.md).
+Clone the repository, copy `.env.example` to `.env.local`, and fill in these values. Keep the file private.
+
+| Setting | Needed for | Where to get it |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Sign-in and database | Supabase project settings |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sign-in and database | Supabase project settings, API keys |
+| `OPENROUTER_API_KEY` | AI-written questions | [openrouter.ai](https://openrouter.ai/keys). The default model is free. |
+| `RECRUITER_EMAILS` | Optional. Limits who can sign in | Your own list of emails, separated by commas |
+| `NEXT_PUBLIC_VAPI_PUBLIC_KEY` | AI voice call | [Vapi dashboard](https://dashboard.vapi.ai), public API keys |
+| `NEXT_PUBLIC_VAPI_ASSISTANT_ID` | AI voice call | The assistant you create in Vapi |
+
+1. Apply the files in `supabase/migrations` in order. The [database guide](docs/database-security.md) explains how.
+2. Turn on Google under **Authentication → Providers** in Supabase, with your own Google OAuth client.
+3. Leave `NEXT_PUBLIC_DEMO_MODE=false`, run `npm run dev`, and sign in with Google.
+4. For a voice call without a report, follow the [Vapi guide](docs/vapi-setup.md) and set `VOICE_STAGE4_LIVE_TEST=true`.
+5. For a voice call with a report, follow the [live voice guide](docs/live-voice-workflow.md). It lists the extra `VOICE_STAGE5_*` settings. Set `stagingRef` in `lib/voice/liveConfig.js` to your own Supabase project first.
+
+Vapi charges for calls. Two test calls of about two minutes and 90 seconds cost $0.13 and $0.11 in December 2026. The report can use a local [Ollama](https://ollama.com) model, `qwen3:8b`, which needs no key.
+
+### Deploy
+
+Use two deployments of this repository, so the open demo never shares a site with real data.
+
+- **Full version:** set the Supabase and OpenRouter values, and `RECRUITER_EMAILS`. Add the site's `/auth` address to the redirect URLs in Supabase.
+- **Demo:** set `NEXT_PUBLIC_DEMO_MODE=true` and `NEXT_PUBLIC_FULL_APP_URL` to the address of the full version. Leave the Supabase values empty.
 
 ## Tests
 
@@ -120,8 +155,9 @@ Topic coverage fell because the stricter checks now reject two unsafe plans comp
 
 ## Limits
 
-- Real voice calls work only in local development, against one approved staging project. A hosted site runs the simulated call.
+- Real voice calls work only in local development, against one approved staging project. The hosted demo uses typed or spoken answers instead of a call.
 - The evaluation does not measure live model quality, speech recognition, or fairness across groups.
+- The resume match knows about 100 common skills. It does not judge years of experience or how well someone knows a skill.
 - Masking of personal details uses rules and can miss some cases.
 - Scanned PDFs without text are not supported. Files are limited to 5 MB and 25 pages.
 - Emails are drafted, not sent.
