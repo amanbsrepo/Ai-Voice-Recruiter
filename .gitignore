@@ -49,3 +49,7 @@ accessToken.txt
 .env*.local
 node_modules
 .next
+!.env.example
+.vscode/
+supabase/.temp/
+supabase/.branches/
