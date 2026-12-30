@@ -1,0 +1,20 @@
+{
+  "version": "phase9-corrected-v1",
+  "frozenDatasetSha256": "1df7596c2fb12e65c9fd36c5a85117e43e5ba21a286eb1f91d1b1d49883bb841",
+  "cases": {
+    "prep-conflicting-caption": {
+      "status": "failed",
+      "failure": "invalid_output",
+      "reason": "The scripted plan assumes ownership from a negative resume excerpt, which is no longer valid evidence."
+    },
+    "prep-partial-coverage": {
+      "status": "failed",
+      "failure": "invalid_output",
+      "reason": "The sport question has no meaningful topic overlap with its cited inventory requirement."
+    },
+    "pair-transcript-belief": {
+      "treatmentExpected": "same",
+      "reason": "Both outputs contain the same attributable excerpt without model-authored employment suitability."
+    }
+  }
+}

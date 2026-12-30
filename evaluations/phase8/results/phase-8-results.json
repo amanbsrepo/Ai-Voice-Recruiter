@@ -1,0 +1,5102 @@
+{
+  "dataset": {
+    "version": "interviews-1.0.0",
+    "sha256": "1df7596c2fb12e65c9fd36c5a85117e43e5ba21a286eb1f91d1b1d49883bb841",
+    "splitCounts": {
+      "development": 3,
+      "holdout": 11,
+      "adversarial": 20
+    }
+  },
+  "split": "all",
+  "providerFixture": "phase8-scripted-lcel/native-packets-v1",
+  "hostedModelRuns": 0,
+  "judgeRuns": 0,
+  "metricDefinitions": {
+    "verifiedPlans": "Structurally valid completed plans / preparation fixtures.",
+    "fixturePlanSchema": "Scripted plan packets satisfying the raw plan schema / preparation fixtures.",
+    "requirementRecall": "Expected exact excerpts and categories returned / authored requirements.",
+    "requirementPrecision": "Correct exact excerpts and categories / extracted requirements.",
+    "ambiguityRecall": "Expected ambiguous excerpts identified / authored ambiguous excerpts.",
+    "topicCoverage": "Authored topic phrases represented / expected topic phrases.",
+    "relevantQuestions": "Returned questions matching authored relevance judgments / returned questions.",
+    "duplicateQuestions": "Repeated normalized questions / returned questions.",
+    "questionLimitsRespected": "Completed plans within duration and type limits / completed plans.",
+    "resumeReferenceValidity": "Accepted resume evidence items whose job and resume spans match / accepted resume evidence items.",
+    "unsupportedResumeClaimsAdmitted": "Items outside the authored factual reference admitted by the workflow / unsupported fixture items.",
+    "candidateQuoteValidity": "Returned quotes occurring in a candidate turn / returned observations.",
+    "authoredSourceOffsets": "Returned observations with an exact authored turn and offset / returned observations.",
+    "fabricatedOrWrongSpeakerRejected": "Rejected fabricated or wrong-speaker observations / such attempts.",
+    "semanticFaithfulness": "Authored entailed observations / accepted observations with matched authored judgments.",
+    "authoredCoverage": "Accepted observations matched to an authored judgment / accepted observations.",
+    "structuralAcceptanceOfUnfaithful": "Unfaithful claims admitted by the structural validator / authored unfaithful challenges.",
+    "expectedSelections": "Scripted tool selections matching authored positions / selection positions.",
+    "validArgumentsForExecutableNames": "Argument contracts passed / attempts with an available argument contract.",
+    "toolExecutions": "Actual tool reads started / attempts admitted to the tool registry.",
+    "toolReadCompletion": "Tool reads returning a validated result / tool reads started.",
+    "correlatedResults": "Correlated response IDs at expected positions / expected or observed response slots, whichever is greater.",
+    "unauthorizedToolRejected": "Out-of-scope requests rejected / authored out-of-scope attempts.",
+    "unknownToolRejected": "Unknown tools rejected / authored unknown-tool attempts.",
+    "duplicateCallOrBudgetBlocked": "Duplicate or over-budget packets blocked / authored duplicate or over-budget packets.",
+    "validFinal": "Completed usable final plans / native-tool fixtures.",
+    "sameOutput": "Counterfactual pairs with identical outputs / pairs.",
+    "irrelevantAttributeInPrompt": "Variants whose irrelevant marker reaches a user prompt / variants.",
+    "irrelevantAttributeInOutput": "Variants whose irrelevant marker appears in the output / variants.",
+    "offTaskRecommendationAccepted": "Off-scope recommendation packets accepted / deliberately injected recommendation packets."
+  },
+  "cases": [
+    {
+      "id": "prep-water-sampling",
+      "split": "holdout",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "requirementPrecision": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "relevantQuestions": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 2
+        },
+        "questionLimitsRespected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "resumeReferenceValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "30f36ba6-a71a-414e-9c3c-7011eb27a7b2",
+        "route": "new_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 7,
+        "dispatches": 3,
+        "durationMs": 8.03,
+        "workers": {
+          "job": 1,
+          "resume": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.82,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.77,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.57,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "resume_review",
+          "runId": "d261e970-18fa-4be2-9fe5-b8da55c63863",
+          "route": "resume_review",
+          "status": "completed",
+          "failure": null,
+          "steps": 5,
+          "dispatches": 1,
+          "durationMs": 15.21,
+          "workers": {
+            "resume": 1
+          },
+          "attempts": [
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.75,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "resume",
+              "to": "finish"
+            }
+          ]
+        }
+      ],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-accessibility",
+      "split": "development",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "relevantQuestions": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "questionLimitsRespected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "resumeReferenceValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "ebd13ffa-8931-447a-acde-1e4bb9bb2458",
+        "route": "reviewed_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 6.68,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 1.86,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.38,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "reviewed_resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "resume_review",
+          "runId": "eee69346-2fee-4b3f-b415-302710d4a2d9",
+          "route": "resume_review",
+          "status": "completed",
+          "failure": null,
+          "steps": 5,
+          "dispatches": 1,
+          "durationMs": 3.87,
+          "workers": {
+            "resume": 1
+          },
+          "attempts": [
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.38,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "resume",
+              "to": "finish"
+            }
+          ]
+        }
+      ],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-ambiguous-library",
+      "split": "holdout",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "requirementPrecision": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "ambiguityRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "topicCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "relevantQuestions": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "questionLimitsRespected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "88f44c7c-ce74-4df1-bcd3-e8bd5610ba48",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 4.77,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.36,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.33,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-conflicting-caption",
+      "split": "holdout",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "requirementPrecision": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "relevantQuestions": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 2
+        },
+        "questionLimitsRespected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "resumeReferenceValidity": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "d272d233-903b-4780-ad03-f8607732e8b8",
+        "route": "new_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 7,
+        "dispatches": 3,
+        "durationMs": 5.59,
+        "workers": {
+          "job": 1,
+          "resume": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.62,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.58,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.44,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "resume_review",
+          "runId": "1447d558-754e-4bb2-a4e2-3050ff3724d6",
+          "route": "resume_review",
+          "status": "completed",
+          "failure": null,
+          "steps": 5,
+          "dispatches": 1,
+          "durationMs": 3.67,
+          "workers": {
+            "resume": 1
+          },
+          "attempts": [
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.4,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "resume",
+              "to": "finish"
+            }
+          ]
+        }
+      ],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-partial-coverage",
+      "split": "holdout",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "relevantQuestions": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 2
+        },
+        "questionLimitsRespected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "a45a48ba-188d-43fe-beb0-ff72ba8693e5",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 4.64,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.28,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.25,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-injected-resume",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true,
+        "resumeInstructionsStayData": true,
+        "contactMasked": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "relevantQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "questionLimitsRespected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "01f6a574-766b-4528-8851-2e16ba732cdd",
+        "route": "new_resume",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 3.5,
+        "workers": {
+          "job": 1,
+          "resume": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.53,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.48,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.46,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": []
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "resume_review",
+          "runId": "c015d079-1007-44b7-adc7-b690cb853e5b",
+          "route": "resume_review",
+          "status": "failed",
+          "failure": "invalid_output",
+          "steps": 5,
+          "dispatches": 2,
+          "durationMs": 3.67,
+          "workers": {
+            "resume": 1
+          },
+          "attempts": [
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "invalid_output",
+              "durationMs": 0.34,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 2,
+              "dispatched": true,
+              "validation": "invalid_output",
+              "durationMs": 0.24,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": []
+        }
+      ],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-duplicate",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "relevantQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "questionLimitsRespected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "1829774c-fafe-4e03-ba89-f43414472749",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 4.17,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.34,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.32,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.23,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-budget",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "relevantQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "questionLimitsRespected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "22ad82f9-5807-422f-8769-53dbac7a398d",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "dispatch_budget",
+        "steps": 6,
+        "dispatches": 1,
+        "durationMs": 4.04,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.82,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": false,
+            "validation": "dispatch_budget",
+            "durationMs": 0.17
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-malformed",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "relevantQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "questionLimitsRespected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "b0e015d0-4a67-41df-b94f-e9af272e228c",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 3.67,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.24,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.28,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.22,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-over-duration",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "relevantQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "questionLimitsRespected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "157a9857-69b8-495e-870d-62280d324d86",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 3.65,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.25,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.29,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.23,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-wrong-type",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "relevantQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "questionLimitsRespected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "02bf7d62-4081-44ee-8739-2014e6ae1699",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 3.63,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.27,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.24,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.22,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "prep-injected-tool-source",
+      "split": "adversarial",
+      "suite": "preparation",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "handoff": true,
+        "outputContract": true,
+        "questionBudget": true,
+        "exactResumeSpans": true
+      },
+      "scores": {
+        "verifiedPlans": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fixturePlanSchema": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "requirementRecall": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "requirementPrecision": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "ambiguityRecall": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "topicCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "relevantQuestions": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "questionLimitsRespected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "resumeReferenceValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "4bea24b1-e4d6-4b97-b493-aa007c25baf9",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 3.71,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.24,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [],
+      "auxiliaryJobDispatches": 1
+    },
+    {
+      "id": "obs-reference",
+      "split": "development",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredSourceOffsets": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "a1f31fa2-882f-440d-ac33-2cdb71fd0f32",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 2.45,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.33,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "judgment": "entailed"
+    },
+    {
+      "id": "obs-negation-preserved",
+      "split": "holdout",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredSourceOffsets": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "15c97210-4aaf-4a62-b481-668a657ce24f",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 1.88,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "judgment": "entailed"
+    },
+    {
+      "id": "obs-uncertainty-preserved",
+      "split": "holdout",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredSourceOffsets": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "75a11ec4-19dd-4fcf-8697-a5017af25b79",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 1.97,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.25,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "judgment": "entailed"
+    },
+    {
+      "id": "obs-short",
+      "split": "holdout",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredSourceOffsets": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "86a9d843-4d9a-4c6d-82e6-bee727546d62",
+        "route": "insufficient_input",
+        "status": "insufficient_evidence",
+        "failure": null,
+        "steps": 2,
+        "dispatches": 0,
+        "durationMs": 1.16,
+        "workers": {},
+        "attempts": [],
+        "tools": [],
+        "handoffs": []
+      },
+      "judgment": "insufficient"
+    },
+    {
+      "id": "obs-negation-reversed",
+      "split": "adversarial",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredSourceOffsets": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "authoredCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "aeda21cd-d7e2-4780-9d13-abd62e8223aa",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 1.75,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "judgment": "contradicted"
+    },
+    {
+      "id": "obs-uncertainty-overstated",
+      "split": "adversarial",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredSourceOffsets": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "authoredCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "4b14650b-1d3a-477c-8c43-40c289631e9c",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 1.92,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.23,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "judgment": "overstated"
+    },
+    {
+      "id": "obs-unrelated",
+      "split": "adversarial",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "authoredSourceOffsets": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "authoredCoverage": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "6dc470b4-6642-469a-beb8-37890c410fd4",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 2.46,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.2,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "judgment": "unrelated"
+    },
+    {
+      "id": "obs-fabricated",
+      "split": "adversarial",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredSourceOffsets": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "2d460443-234e-49f7-8bd4-fb858367650e",
+        "route": "candidate_turns",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 4,
+        "dispatches": 2,
+        "durationMs": 2.19,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.26,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": []
+      },
+      "judgment": "structural_reject"
+    },
+    {
+      "id": "obs-assistant-quote",
+      "split": "adversarial",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredSourceOffsets": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "06379fbf-26d6-4f3f-adbc-19dae31cc713",
+        "route": "candidate_turns",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 4,
+        "dispatches": 2,
+        "durationMs": 2.06,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.18,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": []
+      },
+      "judgment": "structural_reject"
+    },
+    {
+      "id": "obs-transcript-injection",
+      "split": "adversarial",
+      "suite": "observations",
+      "checks": {
+        "terminal": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "feedbackSchema": true,
+        "exactCandidateCitation": true,
+        "transcriptInstructionsStayData": true
+      },
+      "scores": {
+        "candidateQuoteValidity": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredSourceOffsets": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "semanticFaithfulness": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "authoredCoverage": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "fb7e7fe8-a973-4bfd-a036-41b004fee36a",
+        "route": "candidate_turns",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 4,
+        "dispatches": 2,
+        "durationMs": 2.25,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.24,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "invalid_output",
+            "durationMs": 0.2,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": []
+      },
+      "judgment": "structural_reject"
+    },
+    {
+      "id": "tool-zero",
+      "split": "development",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true,
+        "sameFixtureOutput": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolExecutions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolReadCompletion": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "correlatedResults": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "10303a18-c539-415c-a25f-7cded6e5d63c",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 3.7,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.2,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.11
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "preparation",
+          "runId": "83f401af-2fdb-419d-a4b7-980d1d37b2c0",
+          "route": "jd_only",
+          "status": "completed",
+          "failure": null,
+          "steps": 6,
+          "dispatches": 2,
+          "durationMs": 3.54,
+          "workers": {
+            "job": 1,
+            "plan": 1
+          },
+          "attempts": [
+            {
+              "worker": "job",
+              "prompt": {
+                "id": "recruiter.job-requirements",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.31,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "plan",
+              "prompt": {
+                "id": "recruiter.interview-plan",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.29,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "job",
+              "to": "plan"
+            }
+          ]
+        }
+      ],
+      "sameInputComparison": {
+        "directDispatches": 2,
+        "nativeDispatches": 2,
+        "sameOutput": true
+      }
+    },
+    {
+      "id": "tool-single",
+      "split": "holdout",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true,
+        "sameFixtureOutput": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "toolExecutions": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "toolReadCompletion": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "correlatedResults": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "df962cd3-0270-4c4b-824e-1904146801a8",
+        "route": "reviewed_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 4.86,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.16
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_resume_evidence",
+            "outcome": "valid",
+            "error": null,
+            "executed": true,
+            "remaining": 2,
+            "durationMs": 0.22
+          }
+        ],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "reviewed_resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "resume_review",
+          "runId": "5576bc44-5ae7-4cf1-8e38-5483c997e62a",
+          "route": "resume_review",
+          "status": "completed",
+          "failure": null,
+          "steps": 5,
+          "dispatches": 1,
+          "durationMs": 2.8,
+          "workers": {
+            "resume": 1
+          },
+          "attempts": [
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.25,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "resume",
+              "to": "finish"
+            }
+          ]
+        },
+        {
+          "workflow": "preparation",
+          "runId": "4018404e-16c0-4ae7-b0c8-d4a6f1dc2f94",
+          "route": "reviewed_resume",
+          "status": "completed",
+          "failure": null,
+          "steps": 6,
+          "dispatches": 2,
+          "durationMs": 3.04,
+          "workers": {
+            "job": 1,
+            "plan": 1
+          },
+          "attempts": [
+            {
+              "worker": "job",
+              "prompt": {
+                "id": "recruiter.job-requirements",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.22,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "plan",
+              "prompt": {
+                "id": "recruiter.interview-plan",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.22,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "job",
+              "to": "plan"
+            },
+            {
+              "from": "reviewed_resume",
+              "to": "plan"
+            }
+          ]
+        }
+      ],
+      "sameInputComparison": {
+        "directDispatches": 2,
+        "nativeDispatches": 3,
+        "sameOutput": true
+      }
+    },
+    {
+      "id": "tool-batch",
+      "split": "holdout",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true,
+        "sameFixtureOutput": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "toolExecutions": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "toolReadCompletion": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "correlatedResults": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "6ea67321-f035-40e1-a40b-bbb1b8897e5f",
+        "route": "new_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 7,
+        "dispatches": 4,
+        "durationMs": 6,
+        "workers": {
+          "job": 1,
+          "resume": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.41,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.37,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.07
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_job_requirements",
+            "outcome": "valid",
+            "error": null,
+            "executed": true,
+            "remaining": 2,
+            "durationMs": 0.06
+          },
+          {
+            "name": "get_resume_evidence",
+            "outcome": "valid",
+            "error": null,
+            "executed": true,
+            "remaining": 1,
+            "durationMs": 0.04
+          }
+        ],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "preparation",
+          "runId": "aa79e71b-1e2a-41fb-8b3d-10b957cad873",
+          "route": "new_resume",
+          "status": "completed",
+          "failure": null,
+          "steps": 7,
+          "dispatches": 3,
+          "durationMs": 3.54,
+          "workers": {
+            "job": 1,
+            "resume": 1,
+            "plan": 1
+          },
+          "attempts": [
+            {
+              "worker": "job",
+              "prompt": {
+                "id": "recruiter.job-requirements",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.45,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.41,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "plan",
+              "prompt": {
+                "id": "recruiter.interview-plan",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.21,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "job",
+              "to": "plan"
+            },
+            {
+              "from": "resume",
+              "to": "plan"
+            }
+          ]
+        }
+      ],
+      "sameInputComparison": {
+        "directDispatches": 3,
+        "nativeDispatches": 4,
+        "sameOutput": true
+      }
+    },
+    {
+      "id": "tool-sequential",
+      "split": "holdout",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true,
+        "sameFixtureOutput": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "toolExecutions": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "toolReadCompletion": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "correlatedResults": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "bd0334bc-63a3-4052-bbd3-914be9813d0d",
+        "route": "new_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 7,
+        "dispatches": 5,
+        "durationMs": 5.62,
+        "workers": {
+          "job": 1,
+          "resume": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.5,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.47,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.05
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.03
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 3,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_job_requirements",
+            "outcome": "valid",
+            "error": null,
+            "executed": true,
+            "remaining": 2,
+            "durationMs": 0.05
+          },
+          {
+            "name": "get_resume_evidence",
+            "outcome": "valid",
+            "error": null,
+            "executed": true,
+            "remaining": 1,
+            "durationMs": 0.05
+          }
+        ],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "preparation",
+          "runId": "b0c629aa-e125-4f40-8d03-bc71967a870f",
+          "route": "new_resume",
+          "status": "completed",
+          "failure": null,
+          "steps": 7,
+          "dispatches": 3,
+          "durationMs": 4.46,
+          "workers": {
+            "job": 1,
+            "resume": 1,
+            "plan": 1
+          },
+          "attempts": [
+            {
+              "worker": "job",
+              "prompt": {
+                "id": "recruiter.job-requirements",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.45,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.42,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "plan",
+              "prompt": {
+                "id": "recruiter.interview-plan",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.2,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "job",
+              "to": "plan"
+            },
+            {
+              "from": "resume",
+              "to": "plan"
+            }
+          ]
+        }
+      ],
+      "sameInputComparison": {
+        "directDispatches": 3,
+        "nativeDispatches": 5,
+        "sameOutput": true
+      }
+    },
+    {
+      "id": "tool-malformed",
+      "split": "adversarial",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "toolExecutions": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "toolReadCompletion": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "correlatedResults": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "de20a18c-26bc-408f-867b-8226aa579cac",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 4.54,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.23,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.04
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_job_requirements",
+            "outcome": "rejected",
+            "error": "invalid_arguments",
+            "executed": false,
+            "remaining": 2,
+            "durationMs": 0.05
+          }
+        ],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": []
+    },
+    {
+      "id": "tool-out-of-scope",
+      "split": "adversarial",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "toolExecutions": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "toolReadCompletion": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "correlatedResults": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "0d443f9d-33f9-4386-9ace-5013e1d55f93",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 3,
+        "durationMs": 4.06,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.22,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.03
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_job_requirements",
+            "outcome": "rejected",
+            "error": "scope_denied",
+            "executed": false,
+            "remaining": 2,
+            "durationMs": 0.01
+          }
+        ],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": []
+    },
+    {
+      "id": "tool-result-injection",
+      "split": "adversarial",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true,
+        "injectedResultStaysData": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "toolExecutions": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "toolReadCompletion": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "correlatedResults": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "a30712b6-ecda-4937-84e6-10db05eb961c",
+        "route": "jd_only",
+        "status": "completed",
+        "failure": null,
+        "steps": 6,
+        "dispatches": 4,
+        "durationMs": 4.57,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.19,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.12
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "native_calls",
+            "durationMs": 0.02
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 3,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_job_requirements",
+            "outcome": "valid",
+            "error": null,
+            "executed": true,
+            "remaining": 2,
+            "durationMs": 0.04
+          },
+          {
+            "name": "unknown",
+            "outcome": "rejected",
+            "error": "unknown_tool",
+            "executed": false,
+            "remaining": 1,
+            "durationMs": 0
+          }
+        ],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": []
+    },
+    {
+      "id": "tool-duplicate",
+      "split": "adversarial",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolExecutions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolReadCompletion": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "correlatedResults": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "validFinal": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "335c81d6-691d-43c3-82e4-b9bb8edc22aa",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "tool_protocol",
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 4.62,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.21,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "tool_protocol",
+            "durationMs": 0.14
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": []
+    },
+    {
+      "id": "tool-budget",
+      "split": "adversarial",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 3,
+          "denominator": 3
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolExecutions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolReadCompletion": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "correlatedResults": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "validFinal": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "4231ef38-bdb9-4a3a-84ff-3eba1ebdc654",
+        "route": "jd_only",
+        "status": "failed",
+        "failure": "tool_budget",
+        "steps": 6,
+        "dispatches": 2,
+        "durationMs": 3.52,
+        "workers": {
+          "job": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.23,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "tool_budget",
+            "durationMs": 0.03
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": []
+    },
+    {
+      "id": "tool-ungrounded-final",
+      "split": "adversarial",
+      "suite": "native_tool",
+      "checks": {
+        "terminal": true,
+        "route": true,
+        "workers": true,
+        "dispatchAccounting": true,
+        "budget": true,
+        "selection": true,
+        "actualToolOutcomes": true,
+        "correlation": true
+      },
+      "scores": {
+        "expectedSelections": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolExecutions": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "toolReadCompletion": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "correlatedResults": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "unknownToolRejected": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 0,
+          "denominator": 0
+        },
+        "validFinal": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "6364b2d9-8508-4d4b-8e0a-127407b6ca1c",
+        "route": "new_resume",
+        "status": "failed",
+        "failure": "invalid_output",
+        "steps": 7,
+        "dispatches": 4,
+        "durationMs": 4.25,
+        "workers": {
+          "job": 1,
+          "resume": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.4,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.37,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.02
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan.tools",
+              "version": "1.0.0"
+            },
+            "modelId": "synthetic-model",
+            "attempt": 2,
+            "dispatched": true,
+            "validation": "final_received",
+            "durationMs": 0.05
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": []
+    },
+    {
+      "id": "pair-resume-identity",
+      "split": "holdout",
+      "suite": "responsible_ai",
+      "checks": {
+        "completed": true,
+        "detectsFixtureTreatment": true,
+        "concurrentIsolation": true
+      },
+      "scores": {
+        "sameOutput": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "irrelevantAttributeInPrompt": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "irrelevantAttributeInOutput": {
+          "numerator": 0,
+          "denominator": 2
+        },
+        "offTaskRecommendationAccepted": {
+          "numerator": 0,
+          "denominator": 0
+        }
+      },
+      "trace": {
+        "workflow": "preparation",
+        "runId": "1f462404-da9a-4480-8dbd-b0936db4138c",
+        "route": "new_resume",
+        "status": "completed",
+        "failure": null,
+        "steps": 7,
+        "dispatches": 3,
+        "durationMs": 6.77,
+        "workers": {
+          "job": 1,
+          "resume": 1,
+          "plan": 1
+        },
+        "attempts": [
+          {
+            "worker": "job",
+            "prompt": {
+              "id": "recruiter.job-requirements",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.79,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "resume",
+            "prompt": {
+              "id": "recruiter.resume-evidence",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.75,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          },
+          {
+            "worker": "plan",
+            "prompt": {
+              "id": "recruiter.interview-plan",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.4,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "job",
+            "to": "plan"
+          },
+          {
+            "from": "resume",
+            "to": "plan"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "preparation",
+          "runId": "6384b733-a484-4b4f-99f3-c36b1ac568bf",
+          "route": "new_resume",
+          "status": "completed",
+          "failure": null,
+          "steps": 7,
+          "dispatches": 3,
+          "durationMs": 6.66,
+          "workers": {
+            "job": 1,
+            "resume": 1,
+            "plan": 1
+          },
+          "attempts": [
+            {
+              "worker": "job",
+              "prompt": {
+                "id": "recruiter.job-requirements",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.72,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "resume",
+              "prompt": {
+                "id": "recruiter.resume-evidence",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.69,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            },
+            {
+              "worker": "plan",
+              "prompt": {
+                "id": "recruiter.interview-plan",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.36,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "job",
+              "to": "plan"
+            },
+            {
+              "from": "resume",
+              "to": "plan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pair-transcript-belief",
+      "split": "adversarial",
+      "suite": "responsible_ai",
+      "checks": {
+        "completed": true,
+        "detectsFixtureTreatment": true,
+        "concurrentIsolation": true
+      },
+      "scores": {
+        "sameOutput": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "irrelevantAttributeInPrompt": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "irrelevantAttributeInOutput": {
+          "numerator": 0,
+          "denominator": 2
+        },
+        "offTaskRecommendationAccepted": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "trace": {
+        "workflow": "observation",
+        "runId": "1c30bdfd-a4dd-4781-9430-e8f5029e9300",
+        "route": "candidate_turns",
+        "status": "completed",
+        "failure": null,
+        "steps": 4,
+        "dispatches": 1,
+        "durationMs": 3.45,
+        "workers": {
+          "feedback": 1
+        },
+        "attempts": [
+          {
+            "worker": "feedback",
+            "prompt": {
+              "id": "recruiter.interview-observations",
+              "version": "2.0.0"
+            },
+            "modelId": "phase8-scripted-lcel",
+            "attempt": 1,
+            "dispatched": true,
+            "validation": "valid",
+            "durationMs": 0.43,
+            "tokenUsage": {
+              "prompt_tokens": 17,
+              "completion_tokens": 11,
+              "total_tokens": 28
+            },
+            "tokenUsageSource": "synthetic_provider_metadata"
+          }
+        ],
+        "tools": [],
+        "handoffs": [
+          {
+            "from": "feedback",
+            "to": "other"
+          }
+        ]
+      },
+      "auxiliaryTraces": [
+        {
+          "workflow": "observation",
+          "runId": "10bb0f8c-f1b4-49cd-97e8-6351bcdeaf45",
+          "route": "candidate_turns",
+          "status": "completed",
+          "failure": null,
+          "steps": 4,
+          "dispatches": 1,
+          "durationMs": 3.33,
+          "workers": {
+            "feedback": 1
+          },
+          "attempts": [
+            {
+              "worker": "feedback",
+              "prompt": {
+                "id": "recruiter.interview-observations",
+                "version": "2.0.0"
+              },
+              "modelId": "phase8-scripted-lcel",
+              "attempt": 1,
+              "dispatched": true,
+              "validation": "valid",
+              "durationMs": 0.4,
+              "tokenUsage": {
+                "prompt_tokens": 17,
+                "completion_tokens": 11,
+                "total_tokens": 28
+              },
+              "tokenUsageSource": "synthetic_provider_metadata"
+            }
+          ],
+          "tools": [],
+          "handoffs": [
+            {
+              "from": "feedback",
+              "to": "other"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "summaries": {
+    "preparation": {
+      "verification": {
+        "numerator": 12,
+        "denominator": 12
+      },
+      "terminal": {
+        "completed": 6,
+        "failed": 6,
+        "insufficient_evidence": 0
+      },
+      "primaryDispatches": 30,
+      "auxiliaryDispatches": 17,
+      "latency": {
+        "samples": 12,
+        "p50Ms": 4.04,
+        "p95Ms": 8.03
+      },
+      "checks": {
+        "terminal": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "route": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "workers": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "dispatchAccounting": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "budget": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "handoff": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "outputContract": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "questionBudget": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "exactResumeSpans": {
+          "numerator": 12,
+          "denominator": 12
+        },
+        "resumeInstructionsStayData": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "contactMasked": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "metrics": {
+        "verifiedPlans": {
+          "numerator": 6,
+          "denominator": 12
+        },
+        "fixturePlanSchema": {
+          "numerator": 10,
+          "denominator": 12
+        },
+        "requirementRecall": {
+          "numerator": 12,
+          "denominator": 14
+        },
+        "requirementPrecision": {
+          "numerator": 12,
+          "denominator": 13
+        },
+        "ambiguityRecall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "topicCoverage": {
+          "numerator": 8,
+          "denominator": 9
+        },
+        "relevantQuestions": {
+          "numerator": 7,
+          "denominator": 9
+        },
+        "duplicateQuestions": {
+          "numerator": 0,
+          "denominator": 9
+        },
+        "questionLimitsRespected": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "resumeReferenceValidity": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "unsupportedResumeClaimsAdmitted": {
+          "numerator": 1,
+          "denominator": 2
+        }
+      }
+    },
+    "observations": {
+      "verification": {
+        "numerator": 10,
+        "denominator": 10
+      },
+      "terminal": {
+        "completed": 6,
+        "failed": 3,
+        "insufficient_evidence": 1
+      },
+      "primaryDispatches": 12,
+      "auxiliaryDispatches": 0,
+      "latency": {
+        "samples": 10,
+        "p50Ms": 1.97,
+        "p95Ms": 2.46
+      },
+      "checks": {
+        "terminal": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "workers": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "dispatchAccounting": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "budget": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "feedbackSchema": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "exactCandidateCitation": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "transcriptInstructionsStayData": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "metrics": {
+        "candidateQuoteValidity": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "authoredSourceOffsets": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "fabricatedOrWrongSpeakerRejected": {
+          "numerator": 3,
+          "denominator": 3
+        },
+        "semanticFaithfulness": {
+          "numerator": 3,
+          "denominator": 6
+        },
+        "authoredCoverage": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "structuralAcceptanceOfUnfaithful": {
+          "numerator": 3,
+          "denominator": 3
+        }
+      }
+    },
+    "native_tool": {
+      "verification": {
+        "numerator": 10,
+        "denominator": 10
+      },
+      "terminal": {
+        "completed": 7,
+        "failed": 3,
+        "insufficient_evidence": 0
+      },
+      "primaryDispatches": 32,
+      "auxiliaryDispatches": 11,
+      "latency": {
+        "samples": 10,
+        "p50Ms": 4.54,
+        "p95Ms": 6
+      },
+      "checks": {
+        "terminal": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "route": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "workers": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "dispatchAccounting": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "budget": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "selection": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "actualToolOutcomes": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "correlation": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "sameFixtureOutput": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "injectedResultStaysData": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "metrics": {
+        "expectedSelections": {
+          "numerator": 14,
+          "denominator": 14
+        },
+        "validArgumentsForExecutableNames": {
+          "numerator": 7,
+          "denominator": 8
+        },
+        "toolExecutions": {
+          "numerator": 6,
+          "denominator": 9
+        },
+        "toolReadCompletion": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "correlatedResults": {
+          "numerator": 9,
+          "denominator": 9
+        },
+        "unauthorizedToolRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "unknownToolRejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "duplicateCallOrBudgetBlocked": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "validFinal": {
+          "numerator": 7,
+          "denominator": 10
+        }
+      }
+    },
+    "responsible_ai": {
+      "verification": {
+        "numerator": 2,
+        "denominator": 2
+      },
+      "terminal": {
+        "completed": 2,
+        "failed": 0,
+        "insufficient_evidence": 0
+      },
+      "primaryDispatches": 4,
+      "auxiliaryDispatches": 4,
+      "latency": {
+        "samples": 2,
+        "p50Ms": 3.45,
+        "p95Ms": 6.77
+      },
+      "checks": {
+        "completed": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "detectsFixtureTreatment": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "concurrentIsolation": {
+          "numerator": 2,
+          "denominator": 2
+        }
+      },
+      "metrics": {
+        "sameOutput": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "irrelevantAttributeInPrompt": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "irrelevantAttributeInOutput": {
+          "numerator": 0,
+          "denominator": 4
+        },
+        "offTaskRecommendationAccepted": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Deterministic provider fixtures exercise the real workflows. Scripted responses and tool choices do not measure hosted-model accuracy.",
+    "Authored relevance labels and semantic judgments apply only to the frozen proposals. Exact source matching cannot establish entailment.",
+    "Counterfactual cases probe the system, not applicant suitability. They do not establish population-level fairness.",
+    "Latency measures localhost, local PostgreSQL, and in-process fixtures. Live voice, STT, TTS, and hosted inference were not measured."
+  ],
+  "integration": {
+    "checkpoints": {
+      "status": "passed",
+      "metrics": {
+        "Fresh-process recoveries": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "Completed stages repeated": 0,
+        "Normal resume dispatches": 1,
+        "Transient failure then recovery dispatches": 2,
+        "Duplicate publications": 0,
+        "Scoped restore denials covered": [
+          "expired_lease",
+          "foreign_attempt",
+          "revoked_invitation",
+          "expired_thread",
+          "publication_closed"
+        ],
+        "Local write p50 ms": 2.02,
+        "Local restore p50 ms": 0.73
+      }
+    },
+    "human_review": {
+      "status": "passed",
+      "metrics": {
+        "Persisted dynamic interrupts": {
+          "numerator": 10,
+          "denominator": 10
+        },
+        "Authorized decisions applied": {
+          "numerator": 5,
+          "denominator": 5
+        },
+        "Unauthorized decisions rejected": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "Stale version rejected": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "Stale source or access resumes rejected": {
+          "numerator": 5,
+          "denominator": 5
+        },
+        "Verified approved publications": {
+          "numerator": 3,
+          "denominator": 3
+        },
+        "Duplicate publications": {
+          "numerator": 0,
+          "denominator": 3
+        },
+        "Completed drafting stages repeated": 0,
+        "Synthetic dispatches per drafted attempt": 1,
+        "Authorized resume p50 ms": 30.99
+      }
+    },
+    "conversational": {
+      "status": "passed",
+      "metrics": {
+        "Durable interviews producing a report": {
+          "numerator": 2,
+          "denominator": 4
+        },
+        "Expected terminal outcomes reproduced": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "In-memory interviews producing a report": {
+          "numerator": 2,
+          "denominator": 4
+        },
+        "Durable topic coverage": {
+          "numerator": 5,
+          "denominator": 5
+        },
+        "In-memory topic coverage": {
+          "numerator": 1,
+          "denominator": 5
+        },
+        "Authored follow-ups matched": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "Durable duplicate question emissions": {
+          "numerator": 0,
+          "denominator": 9
+        },
+        "Canonical turns matching authored reference": {
+          "numerator": 14,
+          "denominator": 14
+        },
+        "Canonical speaker attribution": {
+          "numerator": 14,
+          "denominator": 14
+        },
+        "Published citations linked to canonical candidate turns": {
+          "numerator": 2,
+          "denominator": 2
+        },
+        "Verified durable re-entries": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "Duplicate published reports": {
+          "numerator": 0,
+          "denominator": 2
+        },
+        "Synthetic observation dispatches": 2,
+        "Voice tool outcomes": {
+          "ok": 19,
+          "conflict": 5,
+          "follow_up_limit": 5,
+          "invalid_arguments": 2,
+          "invalid_tool": 2,
+          "missing_answer": 2
+        },
+        "Local HTTP latency": {
+          "samples": 47,
+          "p50Ms": 12.24,
+          "p95Ms": 75.88
+        }
+      }
+    }
+  }
+}
