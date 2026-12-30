@@ -1,51 +1,59 @@
+import { z } from 'zod';
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { apiError, apiJSON, createPublicDatabase, readJSON } from '@/lib/api';
+import { candidateInterview } from '@/lib/interviews';
+import { interviewIdSchema } from '@/lib/recruiterRecords';
+import { demoInterview, demoInterviewId, offlineMode } from '@/lib/offline';
 
-export async function GET(_request, { params }) {
+const capability = z.string().regex(/^[a-f0-9]{64}$/);
+const credentialCookie = 'candidate_invitation_session';
+
+function denied(status) {
+  if (status === 'expired') return apiJSON({ error: 'This invitation has expired.' }, 410);
+  if (status === 'revoked') return apiJSON({ error: 'This invitation was revoked.' }, 410);
+  if (status === 'used') return apiJSON({ error: 'This invitation was already used. Ask for a new link.' }, 409);
+  return apiJSON({ error: 'A valid invitation is required. Open your invitation link.' }, 404);
+}
+
+export async function GET(request, { params }) {
   const { interview_id } = await params;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!interviewIdSchema.safeParse(interview_id).success) return denied();
+  if (offlineMode) return interview_id === demoInterviewId ? apiJSON(candidateInterview(demoInterview())) : denied();
 
-  if (!supabaseUrl || !serviceRoleKey) {
-    return NextResponse.json(
-      { error: 'Interview lookup is not configured on the server.' },
-      { status: 500 }
-    );
-  }
-
+  const session = request.cookies.get(credentialCookie)?.value;
+  if (!capability.safeParse(session).success) return denied();
   try {
-    const supabase = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
+    const { data, error } = await createPublicDatabase().rpc('read_candidate_interview', {
+      p_interview_id: interview_id, p_session: session,
     });
-    const { data, error } = await supabase
-      .from('interviews')
-      .select('*')
-      .eq('interview_id', interview_id)
-      .maybeSingle();
-
-    if (error) {
-      console.error('Interview lookup failed:', error.message, error.code);
-      const message = error.code === 'PGRST205' || error.code === '42P01'
-        ? "The 'interviews' table is missing in Supabase. Run supabase/schema.sql in the SQL Editor."
-        : 'Could not load this interview.';
-      return NextResponse.json({ error: message }, { status: 500 });
-    }
-    if (!data) {
-      return NextResponse.json({ error: 'Interview not found.' }, { status: 404 });
-    }
-
-    // Only send what the candidate page needs
-    const {
-      interview_id: id, jobPosition, jobDescription, duration, type, questionList,
-      userEmail, candidateName, candidateEmail, resumeText,
-    } = data;
-
-    return NextResponse.json(
-      { interview_id: id, jobPosition, jobDescription, duration, type, questionList, userEmail, candidateName, candidateEmail, resumeText },
-      { headers: { 'Cache-Control': 'no-store' } }
-    );
+    if (error) throw error;
+    return data?.status === 'ok' ? apiJSON(data.interview) : denied(data?.status);
   } catch (error) {
-    console.error('Interview lookup failed:', error?.message || error);
-    return NextResponse.json({ error: 'Could not load this interview.' }, { status: 500 });
+    return apiError(error, 'Could not load this interview.');
+  }
+}
+
+export async function POST(request, { params }) {
+  const { interview_id } = await params;
+  if (!interviewIdSchema.safeParse(interview_id).success || offlineMode) return denied();
+  if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
+    return apiJSON({ error: 'Expected a JSON invitation request.' }, 415);
+  }
+  try {
+    const { token } = await readJSON(request, z.object({ token: capability }).strict(), 256);
+    const { data, error } = await createPublicDatabase().rpc('redeem_interview_invitation', {
+      p_interview_id: interview_id, p_token: token,
+    });
+    if (error) throw error;
+    if (data?.status !== 'ok') return denied(data?.status);
+
+    const response = NextResponse.json(data.interview, { headers: { 'Cache-Control': 'no-store' } });
+    response.cookies.set(credentialCookie, data.session, {
+      httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production',
+      expires: new Date(data.expiresAt), path: `/api/interview/${interview_id}`,
+    });
+    return response;
+  } catch (error) {
+    return apiError(error, 'Could not redeem this invitation.');
   }
 }

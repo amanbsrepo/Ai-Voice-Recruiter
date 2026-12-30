@@ -1,44 +1,33 @@
-import { NextResponse } from "next/server";
-import { extractResumeText, MAX_RESUME_BYTES } from "@/lib/extractResumeText";
+import { apiError, apiJSON, readBody, RequestError, requireRecruiterSession } from '@/lib/api';
+import { extractResumeText, MAX_RESUME_BYTES } from '@/lib/extractResumeText';
 
-export const runtime = "nodejs";
+export const runtime = 'nodejs';
 
-export async function POST(req) {
+export async function POST(request) {
   try {
-    const form = await req.formData();
-    const file = form.get("file");
+    await requireRecruiterSession(request);
+    const contentType = request.headers.get('content-type');
+    if (!contentType?.startsWith('multipart/form-data;')) throw new RequestError(400, 'Choose a resume file.');
 
-    if (!file || typeof file === "string" || typeof file.arrayBuffer !== "function") {
-      return NextResponse.json({ error: "Please choose a resume file." }, { status: 400 });
-    }
-    if (file.size > MAX_RESUME_BYTES) {
-      return NextResponse.json({ error: "File is too large. Max size is 5 MB." }, { status: 413 });
-    }
+    const bytes = await readBody(request, MAX_RESUME_BYTES + 16_384);
+    const multipart = new Request(request.url, {
+      method: 'POST', headers: { 'content-type': contentType }, body: bytes,
+    });
+    const form = await multipart.formData().catch(() => null);
+    const file = form?.get('file');
+    if (typeof file?.arrayBuffer !== 'function') throw new RequestError(400, 'Choose a resume file.');
+    if (file.size > MAX_RESUME_BYTES) throw new RequestError(413, 'File is too large. Max size is 5 MB.');
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const text = await extractResumeText(buffer, file.name || "");
-
-    if (!text || text.length < 40) {
-      return NextResponse.json(
-        {
-          error:
-            "Could not read any text from this file (it may be a scanned image). Please paste the resume text instead.",
-        },
-        { status: 422 }
-      );
+    let text;
+    try {
+      text = await extractResumeText(Buffer.from(await file.arrayBuffer()), file.name);
+    } catch {
+      throw new RequestError(422, 'Could not read this file. Use a text-based PDF, DOCX, TXT, or Markdown file.');
     }
 
-    return NextResponse.json({ text, fileName: file.name, chars: text.length });
-  } catch (e) {
-    console.error("Resume extract failed:", e?.message || e);
-    const missingPackage = /Cannot find module|Module not found/i.test(e?.message || "");
-    return NextResponse.json(
-      {
-        error: missingPackage
-          ? "PDF reader is not installed. Run `npm install` once (package: unpdf) and restart, or paste the resume text."
-          : e?.message || "Could not read this file.",
-      },
-      { status: 422 }
-    );
+    if (text.length < 40) throw new RequestError(422, 'Too little text was found. If this is a scan, paste the resume text.');
+    return apiJSON({ text, chars: text.length });
+  } catch (error) {
+    return apiError(error, 'Could not read this file.');
   }
 }

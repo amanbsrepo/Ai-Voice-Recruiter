@@ -1,35 +1,17 @@
-import { NextResponse } from "next/server";
-import { sendEmail } from "@/lib/emailService";
+import { apiError, apiJSON, readJSON, requireRecruiterSession } from '@/lib/api';
+import { offlineEmailSchema } from '@/lib/contracts';
+import { simulateEmail } from '@/lib/emailService';
+import { localPreparationEnabled } from '@/lib/localPreparation';
+import { offlineMode } from '@/lib/offline';
 
-export async function POST(req) {
+export async function POST(request) {
+  if (!offlineMode && !localPreparationEnabled()) return apiJSON({ error: 'Email delivery is disabled pending an approved workflow.' }, 403);
+
   try {
-    const { to, subject, body } = await req.json();
-
-    if (!to || !subject || !body) {
-      return NextResponse.json(
-        { 
-          success: false,
-          error: "Missing required fields: to, subject, body" 
-        },
-        { status: 400 }
-      );
-    }
-
-    const result = await sendEmail(to, subject, body);
-
-    const statusCode = result.success ? 200 : 500;
-    return NextResponse.json(result, { status: statusCode });
+    if (!offlineMode) await requireRecruiterSession(request);
+    const message = await readJSON(request, offlineEmailSchema, 15_000);
+    return apiJSON(simulateEmail(message));
   } catch (error) {
-    console.error("❌ Error in send-email route:", error);
-    
-    return NextResponse.json(
-      {
-        success: false,
-        error: error?.message || "Failed to send email",
-        errorName: error?.name || "UnknownError",
-        details: error?.toString() || "Unknown error occurred"
-      },
-      { status: 500 }
-    );
+    return apiError(error, 'Could not simulate email delivery.');
   }
 }

@@ -1,34 +1,18 @@
-import { FEEDBACK_PROMPT } from "@/services/Constants";
-import { NextResponse } from "next/server";
-import { askAIForJSON, fillPrompt } from "@/lib/ai";
+import { apiError, apiJSON, readJSON } from '@/lib/api';
+import { observeInterview } from '@/lib/agents/observations.js';
+import { graphValue } from '@/lib/agents/runtime';
+import { feedbackRequestSchema } from '@/lib/contracts';
+import { offlineMode } from '@/lib/offline';
 
-export async function POST(req) {
-    try {
-        const { conversation } = await req.json();
+export const runtime = 'nodejs';
 
-        if (!conversation) {
-            return NextResponse.json(
-                { error: "Conversation data is required", content: null },
-                { status: 400 }
-            );
-        }
+export async function POST(request) {
+  if (!offlineMode) return apiJSON({ error: 'Observation capture requires a verified interview session.' }, 403);
 
-        const FINAL_PROMPT = fillPrompt(FEEDBACK_PROMPT, {
-            conversation: JSON.stringify(conversation),
-        });
-
-        // Uses the same model as question generation (OPENROUTER_MODEL, default "openrouter/free"),
-        // retries when the free model returns broken JSON
-        const parsed = await askAIForJSON(FINAL_PROMPT, {
-            validate: (o) => o?.feedback?.rating || o?.rating,
-        });
-
-        return NextResponse.json({ content: JSON.stringify(parsed), error: null });
-    } catch (e) {
-        console.error("Error generating feedback:", e?.message || e);
-        return NextResponse.json(
-            { error: e?.message || "Failed to generate feedback", content: null },
-            { status: 500 }
-        );
-    }
+  try {
+    const { turns } = await readJSON(request, feedbackRequestSchema, 80_000);
+    return apiJSON(graphValue(await observeInterview(turns, { scope: { kind: 'offline' }, signal: request.signal })));
+  } catch (error) {
+    return apiError(error, 'Could not prepare interview observations.');
+  }
 }

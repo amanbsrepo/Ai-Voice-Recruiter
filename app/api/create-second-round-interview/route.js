@@ -1,96 +1,22 @@
-import { NextResponse } from "next/server";
-import { createClient } from '@supabase/supabase-js';
-import { v4 as uuidv4 } from 'uuid';
+import { z } from 'zod';
+import { apiError, apiJSON, readJSON, RequestError, requireRecruiterSession } from '@/lib/api';
+import { interviewIdSchema } from '@/lib/recruiterRecords';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const sourceSchema = z.object({ interviewId: interviewIdSchema.optional() }).passthrough();
 
-// Create a Supabase client with service role key for server-side operations
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-export async function POST(req) {
+export async function POST(request) {
   try {
-    const { originalInterviewId, candidateEmail, candidateName, jobPosition, jobDescription, duration, type, questionList, recruiterEmail } = await req.json();
-
-    if (!originalInterviewId || !candidateEmail || !candidateName) {
-      return NextResponse.json(
-        { error: "Missing required fields: originalInterviewId, candidateEmail, candidateName" },
-        { status: 400 }
-      );
-    }
-
-    // Get the original interview details if not provided
-    let interviewData = {
-      jobPosition: jobPosition || 'Second Round Interview',
-      jobDescription: jobDescription || 'Second round interview for selected candidate',
-      duration: duration || '30 Min',
-      type: type || 'Technical',
-      questionList: questionList || [],
-    };
-
-    // If we need to fetch from original interview
-    if (!jobPosition || !questionList) {
-      const { data: originalInterview, error: fetchError } = await supabase
-        .from('interviews')
-        .select('*')
-        .eq('interview_id', originalInterviewId)
-        .single();
-
-      if (!fetchError && originalInterview) {
-        interviewData = {
-          jobPosition: originalInterview.jobPosition || 'Second Round Interview',
-          jobDescription: originalInterview.jobDescription || 'Second round interview for selected candidate',
-          duration: originalInterview.duration || '30 Min',
-          type: originalInterview.type || 'Technical',
-          questionList: originalInterview.questionList || [],
-        };
-      }
-    }
-
-    // Generate new interview ID for second round
-    const secondRoundInterviewId = uuidv4();
-
-    // Create second round interview
-    const { data: newInterview, error: insertError } = await supabase
-      .from('interviews')
-      .insert([
-        {
-          ...interviewData,
-          userEmail: recruiterEmail,
-          interview_id: secondRoundInterviewId,
-          isSecondRound: true,
-          originalInterviewId: originalInterviewId,
-          candidateEmail: candidateEmail,
-          candidateName: candidateName,
-        },
-      ])
-      .select()
-      .single();
-
-    if (insertError) {
-      console.error('Error creating second round interview:', insertError);
-      return NextResponse.json(
-        { error: insertError.message || "Failed to create second round interview" },
-        { status: 500 }
-      );
-    }
-
-    // Generate the interview URL
-    const baseUrl = (process.env.NEXT_PUBLIC_HOST_URL || 'http://localhost:3000').replace(/\/$/, '');
-    const interviewUrl = `${baseUrl}/interview/${secondRoundInterviewId}`;
-
-    return NextResponse.json({
-      success: true,
-      interviewId: secondRoundInterviewId,
-      interviewUrl: interviewUrl,
-      interview: newInterview,
-    });
+    const input = await readJSON(request, sourceSchema, 2048);
+    if (!input.interviewId) throw new RequestError(403, 'Choose an owned first-round interview.');
+    if (Object.keys(input).length !== 1) throw new RequestError(400, 'Choose an interview without including identity or candidate data.');
+    const session = await requireRecruiterSession(request);
+    if (!session) throw new RequestError(403, 'A verified recruiter account is required.');
+    const { data, error } = await session.db.rpc('create_recruiter_second_round', { p_source: input.interviewId });
+    if (error) throw error;
+    if (data?.status === 'denied') throw new RequestError(404, 'Eligible interview not found.');
+    if (!['created', 'existing'].includes(data?.status) || !interviewIdSchema.safeParse(data.interview_id).success) throw new Error();
+    return apiJSON({ interview_id: data.interview_id }, data.status === 'created' ? 201 : 200);
   } catch (error) {
-    console.error("Error creating second round interview:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to create second round interview" },
-      { status: 500 }
-    );
+    return apiError(error, 'Could not prepare a second-round interview.');
   }
 }
-

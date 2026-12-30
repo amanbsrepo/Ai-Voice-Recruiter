@@ -1,57 +1,44 @@
-import { QUESTIONS_PROMPT, RESUME_QUESTIONS_PROMPT } from "@/services/Constants";
-import { NextResponse } from "next/server";
-import { askAIForJSON, fillPrompt } from "@/lib/ai";
+import { apiError, apiJSON, RequestError, readJSON, requireRecruiterSession } from '@/lib/api';
+import { AIError, createOpenRouterToolTransport } from '@/lib/ai';
+import { prepareInterview } from '@/lib/agents/preparation.js';
+import { plannerModeFromEnvironment } from '@/lib/agents/toolPlanner';
+import { questionRequestSchema } from '@/lib/contracts';
+import { settingsIssue } from '@/lib/interviewSettings';
+import { localPreparationEnabled } from '@/lib/localPreparation';
+import { offlineMode } from '@/lib/offline';
 
-const ALLOWED_TYPES = ["Technical", "Behavioral", "Experience", "Problem Solving", "Leadership"];
+export const runtime = 'nodejs';
 
-const normalizeType = (t) =>
-  ALLOWED_TYPES.find((a) => String(t || "").toLowerCase().includes(a.toLowerCase())) || "Technical";
+const generationErrors = {
+  provider_failure: [502, 'The AI provider could not generate questions. Please try again.'],
+  provider_rate_limited: [429, 'The AI provider reached its request limit. Please wait and try again.'],
+  provider_timeout: [504, 'The AI provider timed out while generating questions. Please try again.'],
+  deadline: [504, 'Interview question generation timed out. Please try again.'],
+  invalid_output: [502, 'The generated interview content could not be validated. Please try again.'],
+};
 
-const listText = (v) => (Array.isArray(v) && v.length ? v.join(", ") : "None");
-
-export async function POST(req) {
+export async function POST(request) {
   try {
-    const { jobPosition, jobDescription, duration, type, resume, matchedSkills, missingSkills } = await req.json();
+    const session = await requireRecruiterSession(request);
+    const scope = offlineMode ? { kind: 'offline' } : { kind: 'recruiter', recruiterId: session.user.id };
+    const input = await readJSON(request, questionRequestSchema, 96_000);
+    const issue = settingsIssue(input.duration, input.settings);
+    if (issue) throw new RequestError(400, issue);
+    const localFixture = localPreparationEnabled();
+    const plannerMode = plannerModeFromEnvironment(offlineMode || localFixture);
+    const toolTransport = plannerMode === 'tools' && !offlineMode && !localFixture ? createOpenRouterToolTransport() : undefined;
+    const result = await prepareInterview(input, { scope, localFixture, signal: request.signal, plannerMode, toolTransport });
+    if (result.status === 'completed') return apiJSON(result.value);
 
-    if (!jobPosition || !jobDescription || !duration) {
-      return NextResponse.json({ error: "Job position, description and duration are required." }, { status: 400 });
-    }
-
-    const base = {
-      jobTitle: jobPosition,
-      jobDescription,
-      duration,
-      type: Array.isArray(type) ? type.join(", ") : type || "Technical",
-    };
-
-    // With a resume -> personalised questions, otherwise the normal prompt
-    const prompt = resume
-      ? fillPrompt(RESUME_QUESTIONS_PROMPT, {
-          ...base,
-          resume: String(resume).slice(0, 8000),
-          matchedSkills: listText(matchedSkills),
-          missingSkills: listText(missingSkills),
-        })
-      : fillPrompt(QUESTIONS_PROMPT, base);
-
-    const parsed = await askAIForJSON(prompt, {
-      validate: (o) => Array.isArray(o?.interviewQuestions) && o.interviewQuestions.some((q) => q?.question),
-    });
-
-    const interviewQuestions = parsed.interviewQuestions
-      .filter((q) => q?.question)
-      .map((q) => ({ question: String(q.question).trim(), type: normalizeType(q.type) }));
-
-    return NextResponse.json({
-      interviewQuestions,
-      // kept for backward compatibility with older client code
-      content: JSON.stringify({ interviewQuestions }),
-    });
-  } catch (e) {
-    console.error("Question generation failed:", e?.message || e);
-    return NextResponse.json(
-      { error: e?.message || "Could not generate questions. Please try again." },
-      { status: 500 }
-    );
+    const { runId: requestId, route, dispatchCount } = result.diagnostics;
+    const { code, at: stage } = result.failure;
+    console.warn('interview_generation_failed', { requestId, code, stage, route, dispatchCount,
+      jobDescriptionChars: input.jobDescription.length, jobDescriptionLines: input.jobDescription.split('\n').length });
+    const details = generationErrors[code];
+    if (!details) throw new AIError(code);
+    const [status, error] = details;
+    return apiJSON({ error, code, requestId }, status);
+  } catch (error) {
+    return apiError(error, 'Could not generate interview questions. Please try again.');
   }
 }
